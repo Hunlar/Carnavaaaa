@@ -279,7 +279,7 @@ async def successful_payment_handler(message: Message) -> None:
 
 # ── Language ──────────────────────────────────────────────────────────────────
 
-@router.message(Command("lang"))
+@router.message(Command("lang", "grouplang"))
 async def cmd_lang_command(message: Message) -> None:
     if message.from_user is None:
         return
@@ -330,7 +330,7 @@ async def callback_language_choice(callback: CallbackQuery) -> None:
     user = await update_user_language(user.id, lang_code)
     lang = get_language_pack(lang_code)
     await safe_edit(callback.message, await _user_identity_block(user, lang), reply_markup=profile_keyboard(lang))
-    await callback.answer(f"✅ {lang_name}")
+    await callback.answer(lang_name)
 
 
 @router.callback_query(F.data.startswith("grouplang:"))
@@ -396,4 +396,4 @@ async def callback_profile_tz_set(callback: CallbackQuery) -> None:
     user = await update_user_settings(user.id, {"timezone": tz})
     lang = get_language_pack(user.language_code)
     await safe_edit(callback.message, await _user_identity_block(user, lang), reply_markup=profile_keyboard(lang))
-    await callback.answer(f"✅ {tz}")
+    await callback.answer(tz)
