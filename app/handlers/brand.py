@@ -64,15 +64,15 @@ async def help_menu_callback(callback: CallbackQuery) -> None:
         await callback.answer()
         return
     text = (
-        "🐧 <b>Puffin Game Box — Hızlı Başlangıç</b>\\n\\n"
-        "1. <b>Oyunları keşfet</b> düğmesine dokun.\\n"
-        "2. Listeden istediğin oyunu seç.\\n"
-        "3. Oyunun ekranındaki <b>Nasıl oynanır?</b> düğmesini kullan.\\n\\n"
-        "<b>Kısayollar</b>\\n"
-        "/start — Ana ekran\\n"
-        "/games — Oyun listesi\\n"
-        "/profile — Profil ve istatistikler\\n"
-        "/help — Bu yardım ekranı\\n\\n"
+        "🐧 <b>Puffin Game Box — Hızlı Başlangıç</b>\n\n"
+        "1. <b>Oyunları keşfet</b> düğmesine dokun.\n"
+        "2. Listeden istediğin oyunu seç.\n"
+        "3. Oyunun ekranındaki <b>Nasıl oynanır?</b> düğmesini kullan.\n\n"
+        "<b>Kısayollar</b>\n"
+        "/start — Ana ekran\n"
+        "/games — Oyun listesi\n"
+        "/profile — Profil ve istatistikler\n"
+        "/help — Bu yardım ekranı\n\n"
         "Bir grupta oynamak için botu gruba ekle ve oyunun grup seçeneğini kullan."
     )
     await callback.message.edit_caption(caption=text, reply_markup=home_menu_keyboard(), parse_mode="HTML") if callback.message.photo else await callback.message.edit_text(text, reply_markup=home_menu_keyboard(), parse_mode="HTML")
