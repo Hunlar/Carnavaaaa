@@ -54,7 +54,7 @@ async def _send_turn(bot, room_id: int, state: dict) -> None:
     except Exception:
         chat_id = state.get("chat_id")
         if chat_id:
-            await bot.send_message(chat_id, "⚠️ Sıradaki oyuncu bota özelden /start göndermeli; kartları özelden iletemiyorum.")
+            await bot.send_message(chat_id, "⚠️ Sıradaki oyuncu önce bota özelden /start göndermeli; kartları özelden iletemiyorum.", reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🤖 Puffin Game Box'ı aç", url="https://t.me/PuffinGameBot?start=uno")]]))
 
 
 async def _publish(bot, room, state: dict, note: str = "") -> None:
