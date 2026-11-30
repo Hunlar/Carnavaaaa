@@ -168,3 +168,8 @@ async def tabu_action(callback: CallbackQuery) -> None:
         pass
     await callback.message.edit_text(lang["tabu-round-saved"])
     await callback.answer(lang["tabu-saved"])
+
+
+@router.callback_query(F.data == "tabu:noop")
+async def tabu_noop(callback: CallbackQuery) -> None:
+    await callback.answer()
