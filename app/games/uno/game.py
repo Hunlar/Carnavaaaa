@@ -1,8 +1,7 @@
-"""Pure UNO rules engine. Telegram handlers can persist the returned JSON state."""
+"""Pure UNO rules engine. Telegram handlers persist the returned JSON state."""
 from __future__ import annotations
 
 import random
-from collections import Counter
 from typing import Any
 
 COLORS = ("red", "yellow", "green", "blue")
@@ -47,23 +46,35 @@ def current_player(state: dict[str, Any]) -> int:
 def playable_indices(state: dict[str, Any], player_id: int) -> list[int]:
     hand = state["hands"].get(str(player_id), [])
     top = state["discard_pile"][-1]
-    return [i for i, card in enumerate(hand) if card["color"] == "wild"
-            or card["color"] == state["chosen_color"] or card["value"] == top["value"]]
+    chosen = state["chosen_color"]
+    has_chosen_color = any(card["color"] == chosen for card in hand)
+    return [
+        i for i, card in enumerate(hand)
+        if (
+            (card["color"] == "wild" and (card["value"] != "wild_draw4" or not has_chosen_color))
+            or card["color"] == chosen
+            or card["value"] == top["value"]
+        )
+    ]
 
 
 def _advance(state: dict[str, Any], steps: int = 1) -> None:
     count = len(state["players"])
     state["turn"] = (state["turn"] + state["direction"] * steps) % count
     state["drawn_this_turn"] = False
+    state.pop("drawn_card_index", None)
 
 
 def play_card(state: dict[str, Any], player_id: int, card_index: int, chosen_color: str | None = None) -> dict[str, Any]:
     if state["status"] != "active" or current_player(state) != player_id:
         raise ValueError("Not this player's turn")
     hand = state["hands"][str(player_id)]
+    if state.get("drawn_this_turn") and state.get("drawn_card_index") != card_index:
+        raise ValueError("After drawing, only the drawn card may be played")
     if not 0 <= card_index < len(hand) or card_index not in playable_indices(state, player_id):
         raise ValueError("Card cannot be played")
     card = hand.pop(card_index)
+    state.pop("drawn_card_index", None)
     if card["color"] == "wild":
         if chosen_color not in COLORS:
             hand.insert(card_index, card)
@@ -85,8 +96,7 @@ def play_card(state: dict[str, Any], player_id: int, card_index: int, chosen_col
     elif value in {"draw2", "wild_draw4"}:
         target_index = (state["turn"] + state["direction"]) % len(state["players"])
         target = state["players"][target_index]
-        amount = 2 if value == "draw2" else 4
-        _draw_cards(state, target, amount)
+        _draw_cards(state, target, 2 if value == "draw2" else 4)
         _advance(state, 2)
     else:
         _advance(state)
@@ -112,6 +122,7 @@ def draw_card(state: dict[str, Any], player_id: int) -> dict[str, Any]:
         raise ValueError("Cannot draw now")
     cards = _draw_cards(state, player_id, 1)
     state["drawn_this_turn"] = True
+    state["drawn_card_index"] = len(state["hands"][str(player_id)]) - 1
     return cards[0] if cards else {}
 
 
