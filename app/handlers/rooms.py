@@ -115,6 +115,10 @@ async def room_start_callback(callback: CallbackQuery) -> None:
         elif room.game_code == "quiz":
             state = new_quiz_game([player.user_id for player in room.players], room.owner_user_id)
             await launch_quiz(callback.bot, room, state, callback.message.message_id)
+        elif room.game_code == "wordchain":
+            state = new_wordchain_game([player.user_id for player in room.players])
+            state["owner_user_id"] = room.owner_user_id
+            await launch_wordchain(callback.bot, room, state, callback.message.message_id)
     messages = {
         "not_found": "Oda bulunamadı.", "not_owner": "Yalnızca oda sahibi başlatabilir.",
         "not_open": "Oda başlatılamıyor.", "not_enough_players": "Bu oyun için yeterli oyuncu yok.",
@@ -217,6 +221,7 @@ async def party_menu_callback(callback: CallbackQuery) -> None:
             [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
             [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
             [InlineKeyboardButton(text="🧠 Quiz", callback_data="party:create:quiz")],
+            [InlineKeyboardButton(text="🔤 Kelime Zinciri", callback_data="party:create:wordchain")],
         ])
     keyboard = InlineKeyboardMarkup(inline_keyboard=choices)
     await callback.message.edit_text("🐧 *Puffin Parti Oyunları*\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
