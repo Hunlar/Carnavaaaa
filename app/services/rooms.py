@@ -180,3 +180,29 @@ async def finish_room(room_id: int, state: dict) -> GameRoom | None:
         await db.commit()
         await db.refresh(room)
         return room
+
+
+async def kick_room_player(room_id: int, owner_user_id: int, target_user_id: int) -> tuple[GameRoom | None, str]:
+    async with SessionLocal() as db:
+        room = (await db.execute(select(GameRoom).where(GameRoom.id == room_id).with_for_update()
+                                 .options(selectinload(GameRoom.players)))).scalar_one_or_none()
+        if room is None:
+            return None, "not_found"
+        if room.owner_user_id != owner_user_id:
+            return room, "not_owner"
+        if room.status != RoomStatus.lobby:
+            return room, "already_started"
+        if target_user_id == owner_user_id:
+            return room, "cannot_kick_owner"
+        player = next((p for p in room.players if p.user_id == target_user_id), None)
+        if player is None:
+            return room, "not_member"
+        await db.delete(player)
+        db.add(GameEvent(room_id=room.id, actor_user_id=owner_user_id,
+                         event_type="player_kicked", payload={"target_user_id": target_user_id}))
+        await db.flush()
+        remaining = sorted((p for p in room.players if p.user_id != target_user_id), key=lambda p: p.seat_no)
+        for index, p in enumerate(remaining, 1):
+            p.seat_no = index
+        await db.commit()
+        return room, "kicked"
