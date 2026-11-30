@@ -55,7 +55,7 @@ Puffin Game Box is a Telegram game platform with 16 classic mini-games and 5 mul
 - Per-game statistics broken down by difficulty or board size: games played, wins, losses, draws; best score (moves/taps) tracked for Lights Out, N-Puzzle, and Memory
 - Per-game leaderboard (🏆 Top) with weighted points by difficulty/size (Easy=1, Normal=5, Hard=25); top-10 with medals, plus your own position if outside the top 10
 - Global leaderboard across all games — sum of all weighted wins
-- Three interface languages: 🇬🇧 English, 🇫🇮 Finnish, 🇷🇺 Russian — switchable with `/lang`
+- Four interface languages: 🇹🇷 Turkish, 🇬🇧 English, 🇫🇮 Finnish, 🇷🇺 Russian — switchable with `/lang`
 
 **XP & progression**
 - XP awarded for every game result (wins earn 10–60 XP by difficulty/size, draws and losses earn a small amount)
