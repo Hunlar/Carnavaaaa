@@ -18,7 +18,7 @@ CARDS = [
     ("Doktor", ["hastane", "muayene", "ilaç", "sağlık", "hasta"]),
     ("Pizza", ["peynir", "hamur", "dilim", "fırın", "domates"]),
     ("Basketbol", ["pot", "smaç", "NBA", "top", "oyuncu"]),
-    ("UykU", ["yatak", "rüya", "gece", "yastık", "horlamak"]),
+    ("Uyku", ["yatak", "rüya", "gece", "yastık", "horlamak"]),
     ("Gitar", ["tel", "müzik", "pena", "akort", "enstrüman"]),
     ("Yağmur", ["şemsiye", "bulut", "ıslak", "damla", "hava"]),
 ]
