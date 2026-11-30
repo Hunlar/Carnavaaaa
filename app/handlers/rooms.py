@@ -187,6 +187,7 @@ async def party_menu_callback(callback: CallbackQuery) -> None:
         choices.extend([
             [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
             [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
+            [InlineKeyboardButton(text="🧠 Quiz", callback_data="party:create:quiz")],
         ])
     keyboard = InlineKeyboardMarkup(inline_keyboard=choices)
     await callback.message.edit_text("🐧 *Puffin Parti Oyunları*\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
