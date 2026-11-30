@@ -11,7 +11,7 @@ from sqlalchemy import select
 
 from app.db.models import GameSession, SessionMode, SessionStatus
 from app.db.session import SessionLocal
-from app.handlers.common import GAMES, cmd_start
+from app.handlers.common import GAMES, START_BANNER_URL, cmd_start
 from app.i18n.translator import get_language_pack
 from app.services.sessions import get_global_leaderboard, format_leaderboard_text
 from app.services.users import upsert_user
@@ -213,7 +213,11 @@ async def help_command(message: Message) -> None:
         for command in game.cmds:
             lines.append(f"/{command} — {game.code.replace('_', ' ').title()}")
     lines += ["/lang — Dil seçimi", "/about — Bot hakkında"]
-    await message.answer("\n".join(lines), parse_mode="HTML")
+    help_text = "\n".join(lines)
+    try:
+        await message.answer_photo(START_BANNER_URL, caption=help_text, parse_mode="HTML")
+    except Exception:
+        await message.answer(help_text, parse_mode="HTML")
 
 
 def bot_command_menu() -> list[BotCommand]:
