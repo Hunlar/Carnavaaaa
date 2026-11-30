@@ -24,10 +24,15 @@ def _card_label(card: dict) -> str:
 def _hand_keyboard(room_id: int, state: dict, player_id: int) -> InlineKeyboardMarkup:
     hand = state["hands"][str(player_id)]
     rows = []
-    for start in range(0, len(hand), 3):
+    if state.get("drawn_this_turn"):
+        drawn_index = state.get("drawn_card_index")
+        indices = [drawn_index] if isinstance(drawn_index, int) and 0 <= drawn_index < len(hand) else []
+    else:
+        indices = list(range(len(hand)))
+    for start in range(0, len(indices), 3):
         rows.append([
-            InlineKeyboardButton(text=_card_label(card), callback_data=f"uno:play:{room_id}:{start + offset}")
-            for offset, card in enumerate(hand[start:start + 3])
+            InlineKeyboardButton(text=_card_label(hand[index]), callback_data=f"uno:play:{room_id}:{index}")
+            for index in indices[start:start + 3]
         ])
     rows.append([InlineKeyboardButton(text="🃏 Kart çek", callback_data=f"uno:draw:{room_id}")])
     if state.get("drawn_this_turn"):
