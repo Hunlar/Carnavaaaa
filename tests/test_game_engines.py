@@ -1,4 +1,5 @@
-import random\nimport unittest
+import random
+import unittest
 
 from app.games.uno.game import make_deck, new_game, playable_indices, current_player, draw_card, pass_turn
 from app.games.taboo.game import new_game as new_taboo_game, current_card, score_card, current_speaker
