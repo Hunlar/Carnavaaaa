@@ -84,6 +84,11 @@ async def _persist_and_advance(callback: CallbackQuery, room_id: int, state: dic
     if room is None:
         await callback.answer("Oda bulunamadı.", show_alert=True)
         return
+    if callback.message is not None:
+        try:
+            await callback.message.edit_reply_markup(reply_markup=None)
+        except Exception:
+            pass
     if state["status"] == "finished":
         await finish_room(room_id, state)
         for player_id in state["players"]:
@@ -179,6 +184,7 @@ async def uno_draw(callback: CallbackQuery) -> None:
         await callback.answer(str(exc), show_alert=True)
         return
     await update_room_state(room_id, state)
+    await _publish(callback.bot, room, state, "Kart çekildi. Oynayabilir veya pas geçebilirsin.")
     await callback.message.edit_text(
         f"🃏 Çektiğin kart: {_card_label(card)}\nOynanabilir kartın varsa seç, yoksa pas geç.",
         reply_markup=_hand_keyboard(room_id, state, user.id),
