@@ -7,7 +7,7 @@ TURKISH_FOLD = str.maketrans({"ı": "i", "İ": "i", "ğ": "g", "ü": "u", "ş": 
 
 
 def normalize_word(word: str) -> str:
-    return word.strip().casefold().replace("i\\u0307", "i").translate(TURKISH_FOLD)
+    return word.strip().casefold().replace("i̇", "i").translate(TURKISH_FOLD)
 
 
 def new_game(player_ids: list[int], starter_word: str = "elma") -> dict[str, Any]:
