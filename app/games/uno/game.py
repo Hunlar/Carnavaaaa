@@ -122,7 +122,7 @@ def draw_card(state: dict[str, Any], player_id: int) -> dict[str, Any]:
         raise ValueError("Cannot draw now")
     cards = _draw_cards(state, player_id, 1)
     state["drawn_this_turn"] = True
-    state["drawn_card_index"] = len(state["hands"][str(player_id)]) - 1
+    state["drawn_card_index"] = len(state["hands"][str(player_id)]) - 1 if cards else None
     return cards[0] if cards else {}
 
 
