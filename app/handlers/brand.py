@@ -2,6 +2,8 @@ from aiogram import Router
 from aiogram.filters import Command
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 
+from app.services.custom_emojis import send_pack_emoji_message
+
 router = Router(name="puffin_brand")
 
 ABOUT_TEXT = (
@@ -17,7 +19,7 @@ ABOUT_KEYBOARD = None
 
 @router.message(Command("about"))
 async def about_command(message: Message) -> None:
-    await message.answer(ABOUT_TEXT, reply_markup=ABOUT_KEYBOARD)
+    await send_pack_emoji_message(message, ABOUT_TEXT, reply_markup=ABOUT_KEYBOARD)
 
 
 @router.message(Command("help"))
