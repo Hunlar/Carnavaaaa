@@ -608,7 +608,7 @@ async def callback_menu_home(callback: CallbackQuery) -> None:
         return
     user = await upsert_user(callback.from_user)
     lang = get_language_pack(user.language_code)
-    text = "🐧 *Puffin Game Box*\\n\\nHoş geldin! Ne yapmak istersin?\\n\\n🎮 Oyun seçmek için Oyunları keşfet\\n👤 İstatistiklerin için Profilim\\n🏆 Diğer oyuncularla yarışmak için Liderlik tablosu\\nℹ️ Takıldığında Nasıl kullanılır? bölümüne dokun."
+    text = "🐧 *Puffin Game Box*\n\nHoş geldin! Ne yapmak istersin?\n\n🎮 Oyun seçmek için Oyunları keşfet\n👤 İstatistiklerin için Profilim\n🏆 Diğer oyuncularla yarışmak için Liderlik tablosu\nℹ️ Takıldığında Nasıl kullanılır? bölümüne dokun."
     await safe_edit(callback.message, text, reply_markup=home_menu_keyboard())
     await callback.answer()
 
