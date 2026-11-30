@@ -19,7 +19,9 @@ async def room_command(message: Message) -> None:
         await message.answer("Kullanım: /room <oyun_kodu> [private|group]\nÖrnek: /room uno group")
         return
     game_code = parts[1].lower()
-    if game_code not in ROOM_RULES:\n        await message.answer("Bu oyun için oda desteği henüz etkin değil. Desteklenenler: " + ", ".join(sorted(ROOM_RULES)))\n        return\n    visibility = parts[2].lower() if len(parts) > 2 else ("group" if message.chat.type in {"group", "supergroup"} else "private")
+    if game_code not in ROOM_RULES:
+        await message.answer("Bu oyun için oda desteği henüz etkin değil. Desteklenenler: " + ", ".join(sorted(ROOM_RULES)))
+        return\n    visibility = parts[2].lower() if len(parts) > 2 else ("group" if message.chat.type in {"group", "supergroup"} else "private")
     user = await upsert_user(message.from_user)
     try:
         room = await create_room(user.id, message.chat.id, game_code, visibility)
