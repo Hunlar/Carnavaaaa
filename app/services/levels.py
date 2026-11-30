@@ -1,4 +1,4 @@
-"""XP and level definitions for OldGamez.
+"""XP and level definitions for Puffin Game Box.
 
 Level theme: Iconic AI references
   🍞 Toaster → 💾 Floppy → 🤖 Droid → 💀 Terminator
