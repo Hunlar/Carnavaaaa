@@ -158,3 +158,17 @@ app/
 
 - **Technical specification:** [`docs/tech-spec.md`](docs/tech-spec.md)
 
+
+
+## Puffin additions
+
+- Support: https://t.me/sancakmain
+- Developer: https://t.me/Byatillaozturk
+- Bot: https://t.me/PuffinGameBot
+- `/about`, `/help`, `/room <game_code> [private|group]`, `/joinroom <code>`, `/leaveroom <code>`
+- `/missions`, `/achievements`
+- Owner-only `/admin` and `/broadcast` (set numeric Telegram IDs in `ADMIN_IDS`)
+- Ordinary bot messages in groups without inline keyboards are removed after 10 seconds. Game controls and user messages are preserved.
+- New room/progression schema is applied by Alembic revision `d9e2f4a6b810`.
+
+Heroku process types are defined in `Procfile`: a lightweight web health dyno, a Telegram polling worker, and a release migration. Set `BOT_TOKEN`, `BOT_USERNAME=PuffinGameBot`, `DATABASE_URL`, `ADMIN_IDS`, and optionally `REDIS_URL`.
