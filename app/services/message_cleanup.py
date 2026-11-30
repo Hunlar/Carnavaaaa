@@ -12,6 +12,7 @@ from aiogram.types import Message
 
 log = logging.getLogger(__name__)
 _DELETE_AFTER_SECONDS = 10
+_LAST_PLAIN_MESSAGE: dict[int, int] = {}
 
 
 class GroupBotMessageCleanup:
@@ -27,6 +28,12 @@ class GroupBotMessageCleanup:
                 and message.from_user.is_bot
                 and message.reply_markup is None
             ):
+                # Keep only the latest plain informational bot message in each group.
+                # Messages with inline keyboards (active game controls) are never touched.
+                previous_id = _LAST_PLAIN_MESSAGE.get(message.chat.id)
+                _LAST_PLAIN_MESSAGE[message.chat.id] = message.message_id
+                if previous_id is not None:
+                    asyncio.create_task(self._delete_later(bot, message.chat.id, previous_id))
                 asyncio.create_task(self._delete_later(bot, message.chat.id, message.message_id))
         return result
 
