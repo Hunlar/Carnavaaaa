@@ -166,7 +166,7 @@ app/
 ## Puffin additions
 
 - Bot: https://t.me/PuffinGameBot
-- `/party` opens the UNO, Taboo, Codenames and Quiz room menu.
+- `/party` opens the UNO, Taboo, Codenames, Quiz and Word Chain room menu.
 - `/about`, `/help`, `/room <game_code> [private|group]`, `/joinroom <code>`, `/leaveroom <code>`, `/kickroom <code>` (reply to a player), `/quiznext <code>`
 - `/missions`, `/achievements`
 - UNO, Taboo, Codenames, Quiz and Turkish Word Chain have room-based Telegram gameplay. UNO hands and Taboo clue cards are delivered privately; Codenames spymaster keys are private and clues are given with `/clue ROOM_CODE WORD COUNT`.
