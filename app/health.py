@@ -14,15 +14,6 @@ def create_health_app() -> web.Application:
     return app
 
 
-async def main() -> None:
-    settings = get_settings()
-    runner = web.AppRunner(create_health_app())
-    await runner.setup()
-    site = web.TCPSite(runner, settings.healthcheck_host, settings.healthcheck_port)
-    await site.start()
-    await web._run_app(create_health_app(), host=settings.healthcheck_host, port=settings.healthcheck_port)
-
-
 if __name__ == "__main__":
-    import asyncio
-    asyncio.run(main())
+    settings = get_settings()
+    web.run_app(create_health_app(), host=settings.healthcheck_host, port=settings.healthcheck_port)
