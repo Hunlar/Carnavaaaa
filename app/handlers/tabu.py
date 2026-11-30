@@ -113,7 +113,13 @@ async def tabu_explain(callback: CallbackQuery) -> None:
     state["group_message_id"] = callback.message.message_id
     await update_session_state(session_id, state, None)
     try:
-        await callback.bot.send_message(user.id, _render_private_card(lang, state), reply_markup=_card_keyboard(lang, session_id))
+        # Database User.id is an internal primary key, not a Telegram chat ID.
+        # Send the private card to the actual Telegram account ID.
+        await callback.bot.send_message(
+            callback.from_user.id,
+            _render_private_card(lang, state),
+            reply_markup=_card_keyboard(lang, session_id),
+        )
     except Exception:
         state.pop("explainer_user_id", None)
         await update_session_state(session_id, state, None)
