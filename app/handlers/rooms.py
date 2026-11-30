@@ -34,6 +34,9 @@ async def room_command(message: Message) -> None:
     if visibility == "private" and message.chat.type != "private":
         await message.answer("Özel oda oluşturmak için botla özel sohbetten /room komutunu kullan.")
         return
+    if visibility == "group" and message.chat.type == "private":
+        await message.answer("Grup odasını oluşturmak için /room komutunu doğrudan Telegram grubunda kullan.")
+        return
     if game_code in {"taboo", "codenames", "quiz"} and message.chat.type not in {"group", "supergroup"}:
         await message.answer("Tabu ve Codenames ortak oyun tahtası gerektirir; bu oyunları Telegram grubunda başlat. Özel sohbette UNO oynayabilirsin.")
         return
