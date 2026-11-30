@@ -33,7 +33,9 @@ def normalize_language_code(language_code: str | None) -> str:
 def get_language_pack(language_code: str | None) -> LanguagePack:
     translations = load_translations()
     normalized = normalize_language_code(language_code)
-    return translations.get(normalized, translations[DEFAULT_LANGUAGE])
+    if normalized == DEFAULT_LANGUAGE:
+        return translations[DEFAULT_LANGUAGE]
+    return {**translations[DEFAULT_LANGUAGE], **translations.get(normalized, {})}
 
 
 def get_user_language_pack(user: TgUser | None) -> LanguagePack:
