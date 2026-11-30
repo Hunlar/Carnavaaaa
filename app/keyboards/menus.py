@@ -148,3 +148,14 @@ def rankings_keyboard(lang: dict[str, str]) -> InlineKeyboardMarkup:
     builder.button(text=lang["main-back"], callback_data="menu:profile", style=ButtonStyle.SUCCESS)
     builder.adjust(1)
     return builder.as_markup()
+
+
+def home_menu_keyboard() -> InlineKeyboardMarkup:
+    """Simple first screen for users who are new to the bot."""
+    builder = InlineKeyboardBuilder()
+    builder.button(text="🎮 Oyunları keşfet", callback_data="menu:games", style=ButtonStyle.PRIMARY)
+    builder.button(text="👤 Profilim", callback_data="menu:profile", style=ButtonStyle.SUCCESS)
+    builder.button(text="🏆 Liderlik tablosu", callback_data="menu:top")
+    builder.button(text="ℹ️ Nasıl kullanılır?", callback_data="menu:help")
+    builder.adjust(1, 2, 1)
+    return builder.as_markup()
