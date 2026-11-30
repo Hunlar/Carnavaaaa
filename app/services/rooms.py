@@ -10,6 +10,7 @@ from sqlalchemy.orm import selectinload
 from app.db.models import GameEvent, GameRoom, RoomPlayer, RoomStatus
 from app.db.session import SessionLocal
 from app.games.common.room_rules import get_room_rules
+from app.services.redis_client import room_lock
 
 ROOM_TTL_HOURS = 12
 
@@ -37,7 +38,7 @@ async def create_room(owner_user_id: int, chat_id: int, game_code: str, visibili
         return room
 
 
-async def join_room(code: str, user_id: int) -> tuple[GameRoom | None, str]:
+async def _join_room_locked(code: str, user_id: int) -> tuple[GameRoom | None, str]:
     async with SessionLocal() as db:
         result = await db.execute(
             select(GameRoom).where(GameRoom.code == code.upper()).with_for_update()
@@ -62,6 +63,14 @@ async def join_room(code: str, user_id: int) -> tuple[GameRoom | None, str]:
         await db.commit()
         await db.refresh(room)
         return room, "joined"
+
+
+
+async def join_room(code: str, user_id: int) -> tuple[GameRoom | None, str]:
+    async with room_lock(f"join:{code.upper()}") as acquired:
+        if not acquired:
+            return None, "busy"
+        return await _join_room_locked(code, user_id)
 
 
 async def leave_room(room_id: int, user_id: int) -> tuple[GameRoom | None, str]:
@@ -91,7 +100,7 @@ async def leave_room(room_id: int, user_id: int) -> tuple[GameRoom | None, str]:
         return room, "left"
 
 
-async def start_room(room_id: int, requester_user_id: int) -> tuple[GameRoom | None, str]:
+async def _start_room_locked(room_id: int, requester_user_id: int) -> tuple[GameRoom | None, str]:
     async with SessionLocal() as db:
         room = (await db.execute(select(GameRoom).where(GameRoom.id == room_id).with_for_update()
                                  .options(selectinload(GameRoom.players)))).scalar_one_or_none()
@@ -110,6 +119,14 @@ async def start_room(room_id: int, requester_user_id: int) -> tuple[GameRoom | N
         await db.commit()
         # Keep the selectin-loaded player collection available after the session closes.
         return room, "started"
+
+
+
+async def start_room(room_id: int, requester_user_id: int) -> tuple[GameRoom | None, str]:
+    async with room_lock(f"start:{room_id}") as acquired:
+        if not acquired:
+            return None, "busy"
+        return await _start_room_locked(room_id, requester_user_id)
 
 
 async def get_room(code: str) -> GameRoom | None:
