@@ -8,6 +8,7 @@ from app.db.session import SessionLocal
 from app.games.uno.game import current_player, draw_card, pass_turn, play_card, playable_indices
 from app.services.rooms import finish_room, get_room_by_id, update_room_state
 from app.services.users import upsert_user
+from app.services.sessions import record_game_result
 
 router = Router(name="uno")
 
@@ -85,6 +86,8 @@ async def _persist_and_advance(callback: CallbackQuery, room_id: int, state: dic
         return
     if state["status"] == "finished":
         await finish_room(room_id, state)
+        for player_id in state["players"]:
+            await record_game_result(player_id, "uno", "win" if player_id == state["winner"] else "loss")
         winner_tg = await _telegram_id(state["winner"])
         winner_label = f"tg:{winner_tg}" if winner_tg else "Oyuncu"
         await callback.bot.send_message(room.chat_id, f"🏆 UNO bitti! Kazanan: {winner_label}")
