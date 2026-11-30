@@ -50,7 +50,7 @@ async def _send_card(bot, room, state: dict) -> None:
             f"🎤 *Anlatıcı sensin!*\n\n*{card['word']}*\n\nYasak kelimeler:\n{forbidden}\n\nKelimeyi takımına anlat, yasak kelimeleri kullanma.",
         )
     except Exception:
-        await bot.send_message(room.chat_id, "⚠️ Anlatıcı bota /start göndermeli; kart özelden iletilemedi.")
+        await bot.send_message(room.chat_id, "⚠️ Anlatıcı bota /start göndermeli; kart özelden iletilemedi.", reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🤖 Puffin Game Box'ı aç", url="https://t.me/PuffinGameBot?start=taboo")]]))
 
 
 async def launch_taboo(bot, room, state: dict, message_id: int) -> None:
