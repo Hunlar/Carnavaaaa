@@ -1,0 +1,47 @@
+{
+  "name": "Puffin Game Box",
+  "description": "Telegram multiplayer mini-game platform",
+  "repository": "https://github.com/Hunlar/Carnavaaaa",
+  "keywords": ["telegram", "games", "aiogram", "python"],
+  "stack": "heroku-24",
+  "buildpacks": [
+    { "url": "heroku/python" }
+  ],
+  "addons": [
+    { "plan": "heroku-postgresql:essential-0" }
+  ],
+  "env": {
+    "BOT_TOKEN": {
+      "description": "Telegram BotFather token for @PuffinGameBot",
+      "required": true
+    },
+    "BOT_USERNAME": {
+      "description": "Telegram bot username without @",
+      "value": "PuffinGameBot"
+    },
+    "ADMIN_IDS": {
+      "description": "Comma-separated numeric Telegram user IDs allowed to use admin commands",
+      "value": ""
+    },
+    "DATABASE_SSL": {
+      "description": "Require TLS for the managed PostgreSQL database",
+      "value": "true"
+    },
+    "REDIS_URL": {
+      "description": "Optional Redis URL. Leave unset to run without Redis."
+    },
+    "DASHBOARD_TOKEN": {
+      "description": "Optional secret for the protected admin dashboard"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "basic"
+    },
+    "worker": {
+      "quantity": 1,
+      "size": "basic"
+    }
+  }
+}
