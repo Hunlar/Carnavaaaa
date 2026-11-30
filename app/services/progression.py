@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from sqlalchemy import func, select
 from app.db.models import Achievement, GameStat, MissionProgress, User, UserAchievement
 from app.services.achievements import ACHIEVEMENTS, eligible_achievements
@@ -18,11 +19,16 @@ async def record_result_progress(db, user_id: int, result: str) -> list[str]:
     played, wins = int(stats[0]), int(stats[1])
     user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
     streak = int(user.current_win_streak or 0) if user else 0
+    tz_name = ((user.settings or {}).get("timezone", "UTC")) if user else "UTC"
+    try:
+        today = datetime.now(ZoneInfo(tz_name)).date()
+    except Exception:
+        today = now.date()
 
     for mission in MISSIONS:
         if mission.code.startswith("win_") and result != "win":
             continue
-        key = period_key(mission.cadence, now.date())
+        key = period_key(mission.cadence, today)
         row = (await db.execute(select(MissionProgress).where(
             MissionProgress.user_id == user_id,
             MissionProgress.mission_code == mission.code,
@@ -76,15 +82,20 @@ async def claim_mission(db, user_id: int, mission_code: str) -> tuple[bool, int]
     mission = next((m for m in MISSIONS if m.code == mission_code), None)
     if mission is None:
         return False, 0
-    key = period_key(mission.cadence)
+    user = (await db.execute(select(User).where(User.id == user_id).with_for_update())).scalar_one_or_none()
+    if user is None:
+        return False, 0
+    tz_name = (user.settings or {}).get("timezone", "UTC")
+    try:
+        today = datetime.now(ZoneInfo(tz_name)).date()
+    except Exception:
+        today = datetime.now(timezone.utc).date()
+    key = period_key(mission.cadence, today)
     row = (await db.execute(select(MissionProgress).where(
         MissionProgress.user_id == user_id, MissionProgress.mission_code == mission_code,
         MissionProgress.period_key == key,
     ).with_for_update())).scalar_one_or_none()
     if row is None or row.completed_at is None or row.claimed_at is not None:
-        return False, 0
-    user = (await db.execute(select(User).where(User.id == user_id).with_for_update())).scalar_one_or_none()
-    if user is None:
         return False, 0
     user.xp = (user.xp or 0) + mission.reward_xp
     row.claimed_at = datetime.now(timezone.utc)
