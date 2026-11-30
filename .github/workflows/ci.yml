@@ -7,6 +7,25 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: puffin
+          POSTGRES_PASSWORD: puffin_test
+          POSTGRES_DB: puffin_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U puffin -d puffin_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      BOT_TOKEN: "123456:TEST_TOKEN"
+      BOT_USERNAME: "PuffinGameBot"
+      DATABASE_URL: "postgresql+asyncpg://puffin:puffin_test@localhost:5432/puffin_test"
+      BOT_STORAGE_PATH: "./data"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,8 +34,7 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m compileall -q app migrations
       - name: Import bot routers
-        env:
-          BOT_TOKEN: "123456:TEST_TOKEN"
-          DATABASE_URL: "sqlite+aiosqlite:///:memory:"
         run: python -c "import app.handlers"
+      - name: Apply database migrations
+        run: python -m alembic upgrade head
       - run: python -m unittest discover -s tests -v
