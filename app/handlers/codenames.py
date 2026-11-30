@@ -70,7 +70,7 @@ async def launch_codenames(bot, room, state: dict, message_id: int) -> None:
             try:
                 await bot.send_message(telegram_id, f"{'🔴' if team == 'red' else '🔵'} {key_text}")
             except Exception:
-                await bot.send_message(room.chat_id, "⚠️ Baş ajan bota /start göndermeli; gizli anahtar özelden iletilemedi.")
+                await bot.send_message(room.chat_id, "⚠️ Baş ajan bota /start göndermeli; gizli anahtar özelden iletilemedi.", reply_markup=InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="🤖 Puffin Game Box'ı aç", url="https://t.me/PuffinGameBot?start=codenames")]]))
 
 
 @router.message(Command("clue"))
