@@ -105,6 +105,38 @@ async def codenames_clue(message: Message) -> None:
     await message.answer("İpucu takıma gönderildi.")
 
 
+@router.message(Command("stopguess"))
+async def codenames_stop_guess(message: Message) -> None:
+    if not message.from_user:
+        return
+    parts = (message.text or "").split(maxsplit=1)
+    if len(parts) != 2:
+        await message.answer("Kullanım: /stopguess ODA_KODU")
+        return
+    room = await get_room(parts[1])
+    if room is None or room.game_code != "codenames" or room.status.value != "active":
+        await message.answer("Aktif Codenames odası bulunamadı.")
+        return
+    user = await upsert_user(message.from_user)
+    state = room.state or {}
+    team = state["team_by_user"].get(str(user.id))
+    if team != state["turn"] or user.id in state["spymasters"].values():
+        await message.answer("Bu turu yalnızca sıradaki takımın saha ajanları bitirebilir.")
+        return
+    if not state.get("clue"):
+        await message.answer("Önce baş ajan ipucu vermeli.")
+        return
+    state["clue"] = None
+    state["guesses_left"] = 0
+    state["turn"] = "blue" if team == "red" else "red"
+    await update_room_state(room.id, state)
+    await message.bot.edit_message_text(
+        _board_text(state), chat_id=room.chat_id,
+        message_id=state["group_message_id"], reply_markup=_board_markup(room.id, state),
+    )
+    await message.answer("Takım turu bitirdi.")
+
+
 @router.callback_query(F.data.startswith("code:guess:"))
 async def codenames_guess(callback: CallbackQuery) -> None:
     if not callback.from_user:
