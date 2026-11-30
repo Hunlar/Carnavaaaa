@@ -21,7 +21,7 @@ ABOUT_KEYBOARD = InlineKeyboardMarkup(inline_keyboard=[
 
 @router.message(Command("about"))
 async def about_command(message: Message) -> None:
-    await message.answer(ABOUT_TEXT, reply_markup=ABOUT_KEYBOARD)
+    await message.answer(ABOUT_TEXT, reply_markup=ABOUT_KEYBOARD, parse_mode="HTML")
 
 
 @router.message(Command("help"))
@@ -33,4 +33,5 @@ async def help_command(message: Message) -> None:
         "/profile — Profilin ve XP durumun\n"
         "/about — Destek ve geliştirici bilgileri",
         reply_markup=ABOUT_KEYBOARD,
+        parse_mode="HTML",
     )
