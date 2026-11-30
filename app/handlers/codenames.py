@@ -30,7 +30,7 @@ def _board_text(state: dict) -> str:
     clue = state.get("clue")
     clue_line = f"\nİpucu: {clue['word']} ({clue['count']})" if clue else "\nİpucu bekleniyor"
     return (
-        "🕵️ <b>PUFFIN CODENAMES</b>\n"
+        "🕵️ *PUFFIN CODENAMES*\n"
         f"🔴 Kırmızı: {state['red_remaining']} | 🔵 Mavi: {state['blue_remaining']}\n"
         f"Sıra: {'🔴 Kırmızı' if state['turn'] == 'red' else '🔵 Mavi'}"
         + clue_line
@@ -59,7 +59,7 @@ async def launch_codenames(bot, room, state: dict, message_id: int) -> None:
         " ".join(ROLE_ICON[state["roles"][row * 5 + col]] for col in range(5))
         for row in range(5)
     ]
-    key_text = "🔐 <b>Gizli ajan anahtarı</b>\n" + "\n".join(key_rows) + "\nBu haritayı takımınla paylaşma."
+    key_text = "🔐 *Gizli ajan anahtarı*\n" + "\n".join(key_rows) + "\nBu haritayı takımınla paylaşma."
     from app.db.session import SessionLocal
     from app.db.models import User
     from sqlalchemy import select
