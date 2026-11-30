@@ -557,7 +557,7 @@ async def _open_main_menu(
     elif context == "nudge":
         parts.append(pick(lang, "play-nudge"))
     text = "\n\n".join(p for p in parts if p)
-    markup = home_menu_keyboard() if home and not is_group else main_menu_keyboard(lang, chat_type=message.chat.type, page=page)
+    markup = home_menu_keyboard(lang) if home and not is_group else main_menu_keyboard(lang, chat_type=message.chat.type, page=page)
     if edit:
         await safe_edit(message, text, reply_markup=markup, parse_mode="HTML")
     else:
@@ -605,13 +605,13 @@ async def callback_menu_home(callback: CallbackQuery) -> None:
     lang = get_language_pack(user.language_code)
     text = (
         f"{tg_emoji('brand', '👑')} <b>Puffin Game Box</b>\n\n"
-        f"Hoş geldin! Ne yapmak istersin?\n\n"
-        f"{tg_emoji('games', '🎮')} Oyun seçmek için Oyunları keşfet\n"
-        f"{tg_emoji('profile', '👤')} İstatistiklerin için Profilim\n"
-        f"{tg_emoji('leaderboard', '🏆')} Diğer oyuncularla yarışmak için Liderlik tablosu\n"
-        f"{tg_emoji('help', 'ℹ️')} Takıldığında Nasıl kullanılır? bölümüne dokun."
+        f"{lang['home-welcome']}\n\n"
+        f"{tg_emoji('games', '🎮')} {lang['home-games-hint']}\n"
+        f"{tg_emoji('profile', '👤')} {lang['home-profile-hint']}\n"
+        f"{tg_emoji('leaderboard', '🏆')} {lang['home-leaderboard-hint']}\n"
+        f"{tg_emoji('help', 'ℹ️')} {lang['home-help-hint']}"
     )
-    await safe_edit(callback.message, text, reply_markup=home_menu_keyboard(), parse_mode="HTML")
+    await safe_edit(callback.message, text, reply_markup=home_menu_keyboard(lang), parse_mode="HTML")
     await callback.answer()
 
 
