@@ -55,8 +55,8 @@ def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> I
         page_games = [g for g in GAMES if g.menu_page == page]
         _add_game_rows(page_games, lambda g: g.menu_row)
 
-        builder.button(text=lang["menu-top"], callback_data="menu:top", style=ButtonStyle.PRIMARY)
-        builder.button(text=lang["menu-donate"], callback_data="menu:donate", style=ButtonStyle.SUCCESS)
+        builder.button(text=lang["menu-top"], callback_data="menu:top", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["leaderboard"]))
+        builder.button(text=lang["menu-donate"], callback_data="menu:donate", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["donate"]))
         layout.append(2)
         builder.button(text=lang["menu-profile"], callback_data="menu:profile", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["profile"]))
         builder.button(text=lang["menu-feedback"], callback_data="menu:feedback", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["feedback"]))
@@ -78,7 +78,7 @@ def game_menu_keyboard(
     layout = []
 
     if (chat_type in ("group", "supergroup") and extra_group_key):
-        builder.button(text=lang[f"menu-{extra_group_key}"], callback_data=f"game:{extra_group_key}:{game_code}")
+        builder.button(text=lang[f"menu-{extra_group_key}"], callback_data=f"game:{extra_group_key}:{game_code}", icon_custom_emoji_id=str(UI["group"]))
         layout.append(1)
     else:
         builder.button(text=lang["menu-bot"], callback_data=f"game:bot:{game_code}", icon_custom_emoji_id=str(UI["games"]))
@@ -114,7 +114,7 @@ def profile_keyboard(lang: dict[str, str]) -> InlineKeyboardMarkup:
     builder.button(text=lang["menu-lang"], callback_data="profile:lang", icon_custom_emoji_id=str(UI["language"]))
     builder.button(text=lang["menu-tz"], callback_data="profile:tz", icon_custom_emoji_id=str(UI["timezone"]))
 
-    builder.button(text=lang["main-back"], callback_data="main:back", style=ButtonStyle.SUCCESS)
+    builder.button(text=lang["main-back"], callback_data="main:back", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["back"]))
     builder.adjust(3, 2, 2, 1)
     return builder.as_markup()
 
