@@ -1,4 +1,4 @@
-import unittest
+import random\nimport unittest
 
 from app.games.uno.game import make_deck, new_game, playable_indices, current_player, draw_card, pass_turn
 from app.games.taboo.game import new_game as new_taboo_game, current_card, score_card, current_speaker
@@ -16,6 +16,26 @@ class UnoTests(unittest.TestCase):
         state = new_game([11, 22, 33])
         self.assertEqual([len(state["hands"][str(pid)]) for pid in [11, 22, 33]], [7, 7, 7])
         self.assertEqual(current_player(state), 11)
+
+    def test_draw_then_pass_advances_turn(self):
+        state = new_game([11, 22], rng=random.Random(4))
+        draw_card(state, 11)
+        self.assertTrue(state["drawn_this_turn"])
+        self.assertEqual(state["drawn_card_index"], 7)
+        pass_turn(state, 11)
+        self.assertEqual(current_player(state), 22)
+
+    def test_wild_draw_four_is_not_legal_with_matching_color(self):
+        state = {
+            "players": [1, 2], "turn": 0,
+            "hands": {"1": [
+                {"color": "red", "value": "4"},
+                {"color": "wild", "value": "wild_draw4"},
+            ]},
+            "discard_pile": [{"color": "red", "value": "2"}],
+            "chosen_color": "red",
+        }
+        self.assertEqual(playable_indices(state, 1), [0])
 
     def test_invalid_player_count(self):
         with self.assertRaises(ValueError):
