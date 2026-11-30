@@ -32,18 +32,9 @@ MOTIVATION = [
     "Kendine verdiğin sözü tut: devam et! 🚀",
 ]
 POEMS = [
-    "Bir umut düşer geceye,
-Yıldız olur sessizce.
-Yarın doğar yeniden,
-Güç bulur insan içinde.",
-    "Rüzgâr eser, yol uzar,
-Sabır kalpte iz yazar.
-Her yeni gün bir başlangıç,
-Güzel günler sana koşar.",
-    "Gecenin ardı aydınlık,
-Kalpte saklı bir sıcaklık.
-Bir adım at, yeter bugün,
-Yolunu bulur artık gönül.",
+    "Bir umut düşer geceye,\nYıldız olur sessizce.\nYarın doğar yeniden,\nGüç bulur insan içinde.",
+    "Rüzgâr eser, yol uzar,\nSabır kalpte iz yazar.\nHer yeni gün bir başlangıç,\nGüzel günler sana koşar.",
+    "Gecenin ardı aydınlık,\nKalpte saklı bir sıcaklık.\nBir adım at, yeter bugün,\nYolunu bulur artık gönül.",
 ]
 TRUTH = [
     "Şimdiye kadar sakladığın en komik sır ne?",
