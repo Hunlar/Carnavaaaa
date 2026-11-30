@@ -5,6 +5,7 @@ from app.games.uno.game import make_deck, new_game, playable_indices, current_pl
 from app.games.taboo.game import new_game as new_taboo_game, current_card, score_card, current_speaker
 from app.games.codenames.game import new_game as new_codenames_game, reveal
 from app.games.quiz.game import new_game as new_quiz_game, current_question as current_quiz_question, answer_question, next_question
+from app.games.wordchain.game import new_game as new_wordchain_game, play_word
 from app.games.common.room_rules import RoomRules, get_room_rules
 from app.services.achievements import eligible_achievements
 from app.services.missions import progress_percent
@@ -75,6 +76,24 @@ class TabooTests(unittest.TestCase):
         score_card(state, "correct")
         self.assertEqual(sum(state["scores"].values()), 1)
 
+
+
+
+class WordChainTests(unittest.TestCase):
+    def test_turn_and_last_letter_rule(self):
+        state = new_wordchain_game([1, 2])
+        play_word(state, 1, "armut")
+        self.assertEqual(state["turn"], 1)
+        self.assertEqual(state["scores"]["1"], 1)
+        play_word(state, 2, "tarla")
+        self.assertEqual(state["turn"], 0)
+
+    def test_repeated_and_wrong_letter_rejected(self):
+        state = new_wordchain_game([1, 2])
+        with self.assertRaises(ValueError):
+            play_word(state, 1, "masa")
+        with self.assertRaises(ValueError):
+            play_word(state, 1, "elma")
 
 
 class QuizTests(unittest.TestCase):
