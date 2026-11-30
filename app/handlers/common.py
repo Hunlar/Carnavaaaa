@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field as dc_field
+from pathlib import Path
 from datetime import datetime, timezone
 from importlib import import_module
 from typing import Any, Callable
@@ -6,7 +7,7 @@ from typing import Any, Callable
 from aiogram import F, Router
 from aiogram.enums import ButtonStyle
 from aiogram.filters import Command, CommandObject, CommandStart
-from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message
+from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardMarkup, Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from app.handlers.duels import handle_private_duel_start
@@ -31,6 +32,8 @@ from app.services.levels import level_compact, level_line
 from app.services.users import get_display_name, get_user_setting, md_safe, update_user_settings, upsert_user
 
 router = Router()
+
+START_BANNER = Path(__file__).resolve().parents[2] / "assets" / "start-banner.jpg"
 
 _DIFFICULTY_SORT: Callable = lambda s: {"easy": 0, "normal": 1, "hard": 2}.get(s.variant_key, 9)
 _DIGIT_SORT: Callable = lambda s: int(s.variant_key) if s.variant_key.isdigit() else 0
@@ -545,6 +548,8 @@ async def _open_main_menu(
     markup = main_menu_keyboard(lang, chat_type=message.chat.type, page=page)
     if edit:
         await safe_edit(message, text, reply_markup=markup)
+    elif START_BANNER.is_file():
+        await message.answer_photo(FSInputFile(START_BANNER), caption=text, reply_markup=markup)
     else:
         await message.answer(text, reply_markup=markup)
     if context == "greeting":
