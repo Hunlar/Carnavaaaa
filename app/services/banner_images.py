@@ -14,7 +14,7 @@ def telegram_safe_banner(source_path: str) -> Path | None:
     try:
         with Image.open(source) as original:
             image = ImageOps.exif_transpose(original)
-            image.thumbnail((1280, 1280), Image.Resampling.LANCZOS)
+            image.thumbnail((2560, 2560), Image.Resampling.LANCZOS)
             if image.mode in ("RGBA", "LA"):
                 rgba = image.convert("RGBA")
                 background = Image.new("RGB", rgba.size, "white")
@@ -22,7 +22,7 @@ def telegram_safe_banner(source_path: str) -> Path | None:
                 image = background
             elif image.mode != "RGB":
                 image = image.convert("RGB")
-            image.save(output, "JPEG", quality=85, optimize=True, progressive=False, subsampling=2)
+            image.save(output, "JPEG", quality=96, optimize=True, progressive=False, subsampling=0)
         return output
     except Exception:
         return None
