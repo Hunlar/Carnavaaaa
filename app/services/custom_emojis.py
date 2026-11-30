@@ -5,7 +5,7 @@ If a pack is unavailable to the Bot API, the message safely falls back to Unicod
 """
 import logging
 from aiogram import Bot
-from aiogram.types import Message, MessageEntity
+from aiogram.types import FSInputFile, Message, MessageEntity
 
 log = logging.getLogger(__name__)
 
@@ -74,6 +74,38 @@ async def send_pack_emoji_message(
     return await message.answer(
         full_text,
         entities=entities or None,
+        parse_mode=None,
+        reply_markup=reply_markup,
+    )
+
+
+async def send_pack_emoji_photo(
+    message: Message,
+    photo: str | FSInputFile,
+    text: str,
+    *,
+    reply_markup=None,
+) -> Message:
+    """Send a banner photo with pack custom emojis in its caption."""
+    ids = await load_pack_emoji_ids(message.bot)
+    prefix = "".join(_FALLBACKS)
+    caption = f"{prefix}\\n{text}"
+    entities = []
+    offset = 0
+    for fallback, pack in zip(_FALLBACKS, PACKS):
+        emoji_id = ids.get(pack)
+        if emoji_id:
+            entities.append(MessageEntity(
+                type="custom_emoji",
+                offset=offset,
+                length=len(fallback.encode("utf-16-le")) // 2,
+                custom_emoji_id=emoji_id,
+            ))
+        offset += len(fallback.encode("utf-16-le")) // 2
+    return await message.answer_photo(
+        photo=photo,
+        caption=caption,
+        caption_entities=entities or None,
         parse_mode=None,
         reply_markup=reply_markup,
     )
