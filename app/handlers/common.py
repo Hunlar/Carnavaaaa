@@ -5,6 +5,7 @@ from importlib import import_module
 from typing import Any, Callable
 
 from aiogram import F, Router
+from aiogram.exceptions import TelegramBadRequest
 from aiogram.enums import ButtonStyle
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardMarkup, Message
@@ -549,7 +550,12 @@ async def _open_main_menu(
     if edit:
         await safe_edit(message, text, reply_markup=markup)
     elif START_BANNER.is_file():
-        await message.answer_photo(FSInputFile(START_BANNER), caption=text, reply_markup=markup)
+        try:
+            await message.answer_photo(FSInputFile(START_BANNER), caption=text, reply_markup=markup)
+        except TelegramBadRequest as exc:
+            if "IMAGE_PROCESS_FAILED" not in str(exc):
+                raise
+            await message.answer(text, reply_markup=markup)
     else:
         await message.answer(text, reply_markup=markup)
     if context == "greeting":
