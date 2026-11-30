@@ -27,7 +27,7 @@ async def help_command(message: Message) -> None:
         "/start — Ana menü\n"
         "/games — Oyunları listele\n"
         "/profile — Profilin ve XP durumun\n"
-        "/party — UNO, Tabu, Codenames ve Quiz menüsü\n"
+        "/party — UNO, Tabu, Codenames, Quiz ve Kelime Zinciri menüsü\n"
         "/room oyun_kodu [private|group] — Oda oluştur\n"
         "/joinroom ODA_KODU — Odaya katıl\n"
         "/leaveroom ODA_KODU — Odadan ayrıl\n"
