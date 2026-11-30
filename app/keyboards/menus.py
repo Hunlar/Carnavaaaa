@@ -19,8 +19,17 @@ def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> I
             row_games = list(row_iter)
             for g in row_games:
                 cb = f"game:{g.open_suffix}"
-                icon = lang[f"icon-{g.open_suffix}"]
-                name = lang[f"game-{g.open_suffix}"]
+                # Older/incomplete translation packs may not contain every game key.
+                # Keep the menu usable and fall back to a readable game label.
+                fallback_icons = {
+                    "xo": "❌⭕", "four": "🔴", "sea": "🚢", "sw": "🐑",
+                    "mines": "💣", "lightsout": "💡", "npuzzle": "🧩",
+                    "mastermind": "🎯", "bullscows": "🐂", "wordle": "📝",
+                    "hang": "😵", "mem": "🧠", "bj": "🃏", "rand": "🎲",
+                    "rps": "✊", "rpssl": "🖖",
+                }
+                icon = lang.get(f"icon-{g.open_suffix}") or fallback_icons.get(g.open_suffix, "🎮")
+                name = lang.get(f"game-{g.open_suffix}") or g.code.replace("_", " ").title()
                 text = f"{icon} {name}".strip() if len(name) <= 16 else icon
                 builder.button(text=text, callback_data=cb)
             layout.append(len(row_games))
