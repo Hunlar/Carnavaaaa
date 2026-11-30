@@ -104,6 +104,6 @@ async def tabu_action(callback: CallbackQuery) -> None:
     await update_session_state(session_id, state, None)
     if state['status'] == 'finished':
         await finish_session(session_id, state, None)
-        await record_game_result(session.created_by_user_id, "tabu", "draw" if state['scores'][0] == state['scores'][1] else "win")
+        await record_game_result(session.created_by_user_id, "tabu", "draw" if state['scores'][0] == state['scores'][1] else ("win" if state['scores'][0] > state['scores'][1] else "loss"))
     await callback.message.edit_text(_render(lang, state, session_id), reply_markup=_keyboard(lang, session_id, state))
     await callback.answer(lang['tabu-saved'])
