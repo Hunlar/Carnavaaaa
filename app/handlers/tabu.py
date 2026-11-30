@@ -67,20 +67,16 @@ async def open_tabu_menu(message: Message, user, lang: dict) -> None:
 
 
 @router.callback_query(GameCallbackFilter("bot", "tabu"))
-async def tabu_private(callback: CallbackQuery) -> None:
+async def tabu_private(callback: CallbackQuery, user, lang: dict) -> None:
     if callback.message:
-        user = await upsert_user(callback.from_user)
-        lang = get_language_pack(user.language_code)
         await callback.message.answer(lang["tabu-group-only"], reply_markup=get_game_keyboard("tabu", lang, chat_type=callback.message.chat.type))
     await callback.answer()
 
 
 @router.callback_query(GameCallbackFilter("group", "tabu"))
-async def tabu_start(callback: CallbackQuery) -> None:
+async def tabu_start(callback: CallbackQuery, user, lang: dict) -> None:
     if callback.message is None:
         return
-    user = await upsert_user(callback.from_user)
-    lang = get_language_pack(user.language_code)
     if callback.message.chat.type not in (ChatType.GROUP, ChatType.SUPERGROUP):
         await callback.answer(lang["tabu-group-only"], show_alert=True)
         return
