@@ -26,6 +26,7 @@ from app.services.sessions import (
     get_user_rankings,
 )
 from app.services.users import get_display_name, update_user_language, update_user_settings, upsert_user
+from app.services.group_languages import get_group_language, set_group_language
 
 # GAMES / _GAMES_BY_CODE live in common.py — imported here at top level (no circular dependency)
 from app.handlers.common import GAMES, _GAMES_BY_CODE
@@ -283,15 +284,34 @@ async def cmd_lang_command(message: Message) -> None:
     if message.from_user is None:
         return
     user = await upsert_user(message.from_user)
+    if message.chat.type in ("group", "supergroup"):
+        member = await message.bot.get_chat_member(message.chat.id, message.from_user.id)
+        if member.status not in ("creator", "administrator"):
+            await message.answer(get_language_pack(user.language_code)["group-lang-admin-only"])
+            return
+        current = await get_group_language(message.chat.id) or user.language_code
+        lang = get_language_pack(current, respect_chat=False)
+        await message.answer(lang["group-lang-ask"], reply_markup=language_keyboard(lang, callback_prefix="grouplang"))
+        return
     lang = get_language_pack(user.language_code)
     await message.answer(lang["lang-ask"], reply_markup=language_keyboard(lang, chat_type=message.chat.type))
 
 
 @router.callback_query(F.data == "profile:lang")
 async def callback_profile_lang(callback: CallbackQuery) -> None:
-    if callback.from_user is None:
+    if callback.from_user is None or callback.message is None:
         return
     user = await upsert_user(callback.from_user)
+    if callback.message.chat.type in ("group", "supergroup"):
+        member = await callback.bot.get_chat_member(callback.message.chat.id, callback.from_user.id)
+        if member.status not in ("creator", "administrator"):
+            await callback.answer(get_language_pack(user.language_code)["group-lang-admin-only"], show_alert=True)
+            return
+        current = await get_group_language(callback.message.chat.id) or user.language_code
+        lang = get_language_pack(current, respect_chat=False)
+        await safe_edit(callback.message, lang["group-lang-ask"], reply_markup=language_keyboard(lang, callback_prefix="grouplang"))
+        await callback.answer()
+        return
     lang = get_language_pack(user.language_code)
     await safe_edit(
         callback.message,
@@ -311,6 +331,28 @@ async def callback_language_choice(callback: CallbackQuery) -> None:
     lang = get_language_pack(lang_code)
     await safe_edit(callback.message, await _user_identity_block(user, lang), reply_markup=profile_keyboard(lang))
     await callback.answer(f"✅ {lang_name}")
+
+
+@router.callback_query(F.data.startswith("grouplang:"))
+async def callback_group_language_choice(callback: CallbackQuery) -> None:
+    if callback.from_user is None or callback.message is None:
+        return
+    if callback.message.chat.type not in ("group", "supergroup"):
+        await callback.answer()
+        return
+    member = await callback.bot.get_chat_member(callback.message.chat.id, callback.from_user.id)
+    if member.status not in ("creator", "administrator"):
+        await callback.answer(get_language_pack(callback.from_user.language_code)["group-lang-admin-only"], show_alert=True)
+        return
+    parts = callback.data.split(":", 2)
+    if len(parts) != 3 or parts[1] not in set(LANGUAGE_CHOICES.values()):
+        await callback.answer()
+        return
+    code, label = parts[1], parts[2]
+    await set_group_language(callback.message.chat.id, code, callback.from_user.id)
+    lang = get_language_pack(code, respect_chat=False)
+    await safe_edit(callback.message, lang["group-lang-saved"].format(language=label), reply_markup=language_keyboard(lang, callback_prefix="grouplang"))
+    await callback.answer()
 
 
 # ── Timezone ──────────────────────────────────────────────────────────────────
