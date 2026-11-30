@@ -39,12 +39,12 @@ async def _user_identity_block(user, lang) -> str:
     header = get_display_name(user)
     lang_display = next(
         (name for name, code in LANGUAGE_CHOICES.items() if code == user.language_code),
-        "🇬🇧 English",
+        "English",
     )
     header += f" | {lang_display}"
     tz = (user.settings or {}).get("timezone")
     if tz:
-        header += f" | 🌍 {tz}"
+        header += f" | {tz}"
 
     details: list[str] = [level_line(user.xp or 0, lang)]
 
@@ -364,7 +364,7 @@ async def callback_profile_tz(callback: CallbackQuery) -> None:
     user = await upsert_user(callback.from_user)
     lang = get_language_pack(user.language_code)
     current_tz = (user.settings or {}).get("timezone", "UTC")
-    text = f"{lang['profile-tz-region']}\n\n🌍 {current_tz}"
+    text = f"{lang['profile-tz-region']}\n\n{current_tz}"
     await safe_edit(callback.message, text, reply_markup=timezone_regions_keyboard(lang))
     await callback.answer()
 
