@@ -6,7 +6,7 @@ from aiogram.types import Message
 from sqlalchemy import func, select
 
 from app.config import get_settings
-from app.db.models import GameRoom, GameSession, User
+from app.db.models import GameRoom, GameSession, RoomStatus, SessionStatus, User
 from app.db.session import SessionLocal
 
 router = Router(name="admin")
@@ -32,8 +32,8 @@ async def admin_command(message: Message) -> None:
         return
     async with SessionLocal() as db:
         users = await db.scalar(select(func.count(User.id))) or 0
-        sessions = await db.scalar(select(func.count(GameSession.id)).where(GameSession.status == "active")) or 0
-        rooms = await db.scalar(select(func.count(GameRoom.id)).where(GameRoom.status == "active")) or 0
+        sessions = await db.scalar(select(func.count(GameSession.id)).where(GameSession.status == SessionStatus.active)) or 0
+        rooms = await db.scalar(select(func.count(GameRoom.id)).where(GameRoom.status == RoomStatus.active)) or 0
     await message.answer(
         "🛠 <b>Puffin yönetim paneli</b>\n"
         f"👥 Kullanıcı: {users}\n🎮 Aktif oyun oturumu: {sessions}\n🏠 Aktif oda: {rooms}\n\n"
