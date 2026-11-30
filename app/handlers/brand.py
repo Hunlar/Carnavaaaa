@@ -1,11 +1,12 @@
 from pathlib import Path
 
-from aiogram import Router
+from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from app.services.banner_images import telegram_safe_banner
+from app.keyboards.menus import home_menu_keyboard
 
 
 router = Router(name="puffin_brand")
@@ -55,3 +56,24 @@ async def help_command(message: Message) -> None:
             if "IMAGE_PROCESS_FAILED" not in str(exc):
                 raise
     await message.answer(help_text, reply_markup=ABOUT_KEYBOARD, parse_mode="HTML")
+
+
+@router.callback_query(F.data == "menu:help")
+async def help_menu_callback(callback: CallbackQuery) -> None:
+    if callback.message is None:
+        await callback.answer()
+        return
+    text = (
+        "🐧 <b>Puffin Game Box — Hızlı Başlangıç</b>\\n\\n"
+        "1. <b>Oyunları keşfet</b> düğmesine dokun.\\n"
+        "2. Listeden istediğin oyunu seç.\\n"
+        "3. Oyunun ekranındaki <b>Nasıl oynanır?</b> düğmesini kullan.\\n\\n"
+        "<b>Kısayollar</b>\\n"
+        "/start — Ana ekran\\n"
+        "/games — Oyun listesi\\n"
+        "/profile — Profil ve istatistikler\\n"
+        "/help — Bu yardım ekranı\\n\\n"
+        "Bir grupta oynamak için botu gruba ekle ve oyunun grup seçeneğini kullan."
+    )
+    await callback.message.edit_caption(caption=text, reply_markup=home_menu_keyboard(), parse_mode="HTML") if callback.message.photo else await callback.message.edit_text(text, reply_markup=home_menu_keyboard(), parse_mode="HTML")
+    await callback.answer()
