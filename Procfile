@@ -1,2 +1,3 @@
 release: python -m alembic upgrade head
-web: python -m app.main
+web: python -m app.health
+worker: python -m app.main
