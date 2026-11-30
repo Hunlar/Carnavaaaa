@@ -22,6 +22,14 @@ GAME_EMOJI_IDS = (
 
 # Semantic IDs selected from the supplied packs for visible message headings.
 UI = {
+    "back": 5210956306952758910,
+    "stats": 5440539497383087970,
+    "donate": 5463046637842608206,
+    "feedback": 5334544901428229844,
+    "language": 5231200819986047254,
+    "timezone": 5217822164362739968,
+    "xp": 5424972470023104089,
+    "name": 5337080053119336309,
     "brand": 5217822164362739968,      # crown / brand accent
     "games": 5361741454685256344,      # game controller
     "profile": 5337080053119336309,    # thumbs up (profile affordance)
