@@ -43,7 +43,7 @@ async def room_command(message: Message) -> None:
         [InlineKeyboardButton(text="▶️ Başlat", callback_data=f"room:start:{room.id}")],
     ])
     await message.answer(
-        f"🐧 <b>Puffin oyun odası</b>\nOyun: <b>{game_code}</b>\nOda kodu: <code>{room.code}</code>\n"
+        f"🐧 *Puffin oyun odası*\nOyun: *{game_code}*\nOda kodu: <code>{room.code}</code>\n"
         "Oyuncular katıldıktan sonra oda sahibi başlatabilir.",
         reply_markup=keyboard,
     )
@@ -141,7 +141,7 @@ async def party_menu(message: Message) -> None:
         [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
         [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
     ])
-    await message.answer("🐧 <b>Puffin Parti Oyunları</b>\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
+    await message.answer("🐧 *Puffin Parti Oyunları*\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
 
 
 @router.callback_query(F.data.startswith("party:create:"))
@@ -157,7 +157,7 @@ async def party_create_callback(callback: CallbackQuery) -> None:
         [InlineKeyboardButton(text="▶️ Oyunu başlat", callback_data=f"room:start:{room.id}")],
     ])
     await callback.message.answer(
-        f"🐧 <b>Puffin {game_code.upper()} odası</b>\nOda kodu: <code>{room.code}</code>\n"
+        f"🐧 *Puffin {game_code.upper()} odası*\nOda kodu: <code>{room.code}</code>\n"
         "Arkadaşların katıldıktan sonra oda sahibi oyunu başlatabilir.",
         reply_markup=keyboard,
     )
@@ -173,5 +173,5 @@ async def party_menu_callback(callback: CallbackQuery) -> None:
         [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
         [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
     ])
-    await callback.message.edit_text("🐧 <b>Puffin Parti Oyunları</b>\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
+    await callback.message.edit_text("🐧 *Puffin Parti Oyunları*\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
     await callback.answer()
