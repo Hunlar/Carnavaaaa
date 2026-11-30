@@ -35,10 +35,11 @@ ROOM_RULES: dict[str, RoomRules] = {
     "taboo": RoomRules(4, 20, allow_teams=True),
     "codenames": RoomRules(4, 20, allow_teams=True),
     "quiz": RoomRules(2, 50),
+    "wordchain": RoomRules(2, 20),
 }
 
 
 def get_room_rules(game_code: str) -> RoomRules:
     return ROOM_RULES.get(game_code, RoomRules(2, 2))
 
-PLAYABLE_ROOM_GAMES = frozenset({"uno", "taboo", "codenames", "quiz"})
+PLAYABLE_ROOM_GAMES = frozenset({"uno", "taboo", "codenames", "quiz", "wordchain"})
