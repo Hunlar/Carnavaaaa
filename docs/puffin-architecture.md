@@ -41,3 +41,4 @@ when required by the chosen dyno setup. Configure BOT_TOKEN, BOT_USERNAME,
 DATABASE_URL, PORT and optional REDIS_URL as config vars. Run Alembic
 migrations as a release phase or one-off command before starting the worker.
 Procfile documents the intended process commands.
+\n## Playable room games\nUNO, Taboo and Codenames use the persistent room engine. UNO hands and Taboo clue cards are sent by private message. Codenames sends the key only to each team's spymaster and accepts public clues through `/clue ROOM_CODE WORD COUNT`.\n
