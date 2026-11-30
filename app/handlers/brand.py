@@ -7,7 +7,7 @@ from app.services.custom_emojis import send_pack_emoji_message
 router = Router(name="puffin_brand")
 
 ABOUT_TEXT = (
-    "🐧 *Puffin Game Box*\n"
+    "🐧 Puffin Game Box\n"
     "Telegram için mini oyun platformu.\n\n"
     "🎮 Oyunları özel sohbetlerde ve gruplarda oynayabilirsin.\n"
     "⭐ Oyun oynayarak XP kazan, seviyeni yükselt ve başarımlar aç.\n\n"
@@ -24,8 +24,9 @@ async def about_command(message: Message) -> None:
 
 @router.message(Command("help"))
 async def help_command(message: Message) -> None:
-    await message.answer(
-        "🐧 *Puffin Game Box Yardım*\n"
+    await send_pack_emoji_message(
+        message,
+        "🐧 Puffin Game Box Yardım\n"
         "/start — Ana menü\n"
         "/games — Oyunları listele\n"
         "/profile — Profilin ve XP durumun\n"
