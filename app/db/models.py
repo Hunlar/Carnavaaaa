@@ -138,7 +138,7 @@ class GameRoom(Base):
     game_code: Mapped[str] = mapped_column(String(50), index=True)
     chat_id: Mapped[int] = mapped_column(BigInteger, index=True)
     visibility: Mapped[str] = mapped_column(String(16), default="group")
-    status: Mapped[RoomStatus] = mapped_column(SqlEnum(RoomStatus), default=RoomStatus.lobby, index=True)
+    status: Mapped[RoomStatus] = mapped_column(SqlEnum(RoomStatus, name="roomstatus"), default=RoomStatus.lobby, index=True)
     owner_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     state: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
