@@ -1,5 +1,3 @@
-import random
-
 from aiogram import F, Router
 from aiogram.enums import ChatType
 from aiogram.types import CallbackQuery, Message
@@ -16,38 +14,52 @@ router = Router()
 
 
 def _menu_text(lang: dict) -> str:
-    return f"{lang['icon-tabu']} *{lang['game-tabu']}*\\n\\n{lang['tabu-menu-desc']}"
+    return f"{lang['icon-tabu']} *{lang['game-tabu']}*\n\n{lang['tabu-menu-desc']}"
 
 
-def _keyboard(lang: dict, session_id: int, state: dict):
+def _group_keyboard(lang: dict, session_id: int, state: dict):
     b = InlineKeyboardBuilder()
-    card = game.current_card(state)
-    if card is not None:
-        b.button(text=lang['tabu-correct'], callback_data=f"tabu:correct:{session_id}")
-        b.button(text=lang['tabu-pass'], callback_data=f"tabu:pass:{session_id}")
-        b.adjust(2)
+    if state.get("status") == "active" and not state.get("explainer_user_id"):
+        b.button(text=lang["tabu-explain"], callback_data=f"tabu:explain:{session_id}")
     else:
-        b.button(text=lang['main-back'], callback_data="main:back")
+        b.button(text=lang["tabu-waiting"], callback_data="tabu:noop")
+    b.adjust(1)
     return b.as_markup()
 
 
-def _render(lang: dict, state: dict, session_id: int) -> str:
-    card = game.current_card(state)
-    scores = state.get('scores', [0, 0])
+def _card_keyboard(lang: dict, session_id: int):
+    b = InlineKeyboardBuilder()
+    b.button(text=lang["tabu-correct"], callback_data=f"tabu:correct:{session_id}")
+    b.button(text=lang["tabu-pass"], callback_data=f"tabu:pass:{session_id}")
+    b.adjust(2)
+    return b.as_markup()
+
+
+def _render_group(lang: dict, state: dict) -> str:
+    scores = state.get("scores", [0, 0])
     score_line = f"{lang['tabu-team1']}: {scores[0]}  |  {lang['tabu-team2']}: {scores[1]}"
+    if state.get("status") == "finished":
+        winner = lang["tabu-draw"] if scores[0] == scores[1] else lang["tabu-team1"] if scores[0] > scores[1] else lang["tabu-team2"]
+        return f"{lang['tabu-finished']}\n\n{score_line}\n{lang['tabu-winner']}: {winner}"
+    team = lang["tabu-team1"] if state.get("turn", 0) == 0 else lang["tabu-team2"]
+    status = lang["tabu-waiting"] if state.get("explainer_user_id") else lang["tabu-choose-explainer"]
+    return (f"{lang['icon-tabu']} *{lang['game-tabu']}*\n"
+            f"{lang['tabu-card']} {state['index'] + 1}/{len(state['deck'])}\n"
+            f"{score_line}\n\n"
+            f"{lang['tabu-turn']}: *{team}*\n"
+            f"{status}")
+
+
+def _render_private_card(lang: dict, state: dict) -> str:
+    card = game.current_card(state)
     if card is None:
-        winner = lang['tabu-draw'] if scores[0] == scores[1] else lang['tabu-team1'] if scores[0] > scores[1] else lang['tabu-team2']
-        return f"{lang['tabu-finished']}\\n\\n{score_line}\\n{lang['tabu-winner']}: {winner}"
+        return lang["tabu-finished"]
     word, forbidden = card
-    team = lang['tabu-team1'] if state.get('turn', 0) == 0 else lang['tabu-team2']
-    forbidden_text = "\\n".join(f"• {item}" for item in forbidden)
-    return (f"{lang['icon-tabu']} *{lang['game-tabu']}*\\n"
-            f"{lang['tabu-card']} {state['index'] + 1}/{len(state['deck'])}\\n"
-            f"{score_line}\\n\\n"
-            f"{lang['tabu-turn']}: *{team}*\\n\\n"
-            f"🎯 *{word}*\\n\\n"
-            f"{lang['tabu-forbidden']}:\\n{forbidden_text}\\n\\n"
-            f"{lang['tabu-instruction']}")
+    forbidden_text = "\n".join(f"• {item}" for item in forbidden)
+    return (f"{lang['icon-tabu']} *{lang['game-tabu']}*\n"
+            f"🎯 *{word}*\n\n"
+            f"{lang['tabu-forbidden']}:\n{forbidden_text}\n\n"
+            f"{lang['tabu-private-instruction']}")
 
 
 async def open_tabu_menu(message: Message, user, lang: dict) -> None:
@@ -59,7 +71,7 @@ async def tabu_private(callback: CallbackQuery) -> None:
     if callback.message:
         user = await upsert_user(callback.from_user)
         lang = get_language_pack(user.language_code)
-        await callback.message.answer(lang['tabu-group-only'], reply_markup=get_game_keyboard("tabu", lang, chat_type=callback.message.chat.type))
+        await callback.message.answer(lang["tabu-group-only"], reply_markup=get_game_keyboard("tabu", lang, chat_type=callback.message.chat.type))
     await callback.answer()
 
 
@@ -70,12 +82,49 @@ async def tabu_start(callback: CallbackQuery) -> None:
     user = await upsert_user(callback.from_user)
     lang = get_language_pack(user.language_code)
     if callback.message.chat.type not in (ChatType.GROUP, ChatType.SUPERGROUP):
-        await callback.answer(lang['tabu-group-only'], show_alert=True)
+        await callback.answer(lang["tabu-group-only"], show_alert=True)
         return
-    state = game.new_game_state(user.language_code.split('-')[0] if user.language_code else 'en')
+    language = (user.language_code or "en").split("-")[0]
+    state = game.new_game_state(language)
     session = await create_solo_session(user.id, callback.message.chat.id, "tabu", state)
-    await callback.message.answer(_render(lang, state, session.id), reply_markup=_keyboard(lang, session.id, state))
+    await callback.message.answer(_render_group(lang, state), reply_markup=_group_keyboard(lang, session.id, state))
     await callback.answer()
+
+
+@router.callback_query(F.data.startswith("tabu:explain:"))
+async def tabu_explain(callback: CallbackQuery) -> None:
+    if callback.message is None or callback.from_user is None:
+        return
+    try:
+        session_id = int(callback.data.rsplit(":", 1)[1])
+    except (ValueError, IndexError):
+        await callback.answer()
+        return
+    user = await upsert_user(callback.from_user)
+    lang = get_language_pack(user.language_code)
+    session = await get_session_by_id(session_id)
+    if session is None or session.game_code != "tabu" or session.status.value != "active":
+        await callback.answer(lang["tabu-expired"], show_alert=True)
+        return
+    if callback.message.chat.id != session.telegram_chat_id:
+        await callback.answer(lang["tabu-expired"], show_alert=True)
+        return
+    state = dict(session.state or {})
+    if state.get("explainer_user_id"):
+        await callback.answer(lang["tabu-waiting"], show_alert=True)
+        return
+    state["explainer_user_id"] = user.id
+    state["group_message_id"] = callback.message.message_id
+    await update_session_state(session_id, state, None)
+    try:
+        await callback.bot.send_message(user.id, _render_private_card(lang, state), reply_markup=_card_keyboard(lang, session_id))
+    except Exception:
+        state.pop("explainer_user_id", None)
+        await update_session_state(session_id, state, None)
+        await callback.answer(lang["tabu-start-private"], show_alert=True)
+        return
+    await callback.message.edit_text(_render_group(lang, state), reply_markup=_group_keyboard(lang, session_id, state))
+    await callback.answer(lang["tabu-card-sent"])
 
 
 @router.callback_query(F.data.startswith("tabu:correct:") | F.data.startswith("tabu:pass:"))
@@ -92,18 +141,30 @@ async def tabu_action(callback: CallbackQuery) -> None:
     lang = get_language_pack(user.language_code)
     session = await get_session_by_id(session_id)
     if session is None or session.game_code != "tabu" or session.status.value != "active":
-        await callback.answer(lang['tabu-expired'], show_alert=True)
-        return
-    if callback.message.chat.id != session.telegram_chat_id:
-        await callback.answer(lang['tabu-expired'], show_alert=True)
+        await callback.answer(lang["tabu-expired"], show_alert=True)
         return
     state = dict(session.state or {})
-    if not game.advance(state, action == "correct"):
-        await callback.answer(lang['tabu-expired'], show_alert=True)
+    if state.get("explainer_user_id") != user.id:
+        await callback.answer(lang["tabu-not-explainer"], show_alert=True)
         return
+    if not game.advance(state, action == "correct"):
+        await callback.answer(lang["tabu-expired"], show_alert=True)
+        return
+    state.pop("explainer_user_id", None)
+    group_message_id = state.get("group_message_id")
     await update_session_state(session_id, state, None)
-    if state['status'] == 'finished':
+    if state["status"] == "finished":
         await finish_session(session_id, state, None)
-        await record_game_result(session.created_by_user_id, "tabu", "draw" if state['scores'][0] == state['scores'][1] else ("win" if state['scores'][0] > state['scores'][1] else "loss"))
-    await callback.message.edit_text(_render(lang, state, session_id), reply_markup=_keyboard(lang, session_id, state))
-    await callback.answer(lang['tabu-saved'])
+        result = "draw" if state["scores"][0] == state["scores"][1] else ("win" if state["scores"][0] > state["scores"][1] else "loss")
+        await record_game_result(session.created_by_user_id, "tabu", result)
+    try:
+        await callback.bot.edit_message_text(
+            chat_id=session.telegram_chat_id,
+            message_id=group_message_id,
+            text=_render_group(lang, state),
+            reply_markup=_group_keyboard(lang, session_id, state),
+        )
+    except Exception:
+        pass
+    await callback.message.edit_text(lang["tabu-round-saved"])
+    await callback.answer(lang["tabu-saved"])
