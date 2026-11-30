@@ -11,6 +11,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from app.handlers.duels import handle_private_duel_start
 from app.handlers.utils import safe_edit
+from app.services.custom_emojis import send_pack_emoji_message
 from app.i18n.translator import LanguagePack, get_language_pack, pick
 from app.keyboards.menus import game_menu_keyboard, main_menu_keyboard
 from app.services.sessions import (
@@ -534,7 +535,7 @@ async def _open_main_menu(
                 info_parts.append(f"{col}{current_streak}")
         info_block = " | ".join(info_parts)
 
-    parts: list[str] = [f"*{lang['main-ttl']}*"]
+    parts: list[str] = [str(lang["main-ttl"])]
     if info_block:
         parts.append(info_block)
     if context == "greeting":
@@ -546,7 +547,7 @@ async def _open_main_menu(
     if edit:
         await safe_edit(message, text, reply_markup=markup)
     else:
-        await message.answer(text, reply_markup=markup)
+        await send_pack_emoji_message(message, text, reply_markup=markup)
     if context == "greeting":
         await update_user_settings(user.id, {"last_seen_at": now_iso()})
 
