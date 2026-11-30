@@ -1,7 +1,7 @@
 """Add persistent multiplayer rooms, achievements, missions and game events.
 
 Revision ID: d9e2f4a6b810
-Revises: f81c4e9d2a30
+Revises: a1e8c3f07b24
 """
 from typing import Sequence, Union
 
@@ -9,7 +9,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision: str = "d9e2f4a6b810"
-down_revision: Union[str, None] = "f81c4e9d2a30"
+down_revision: Union[str, None] = "a1e8c3f07b24"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
