@@ -81,10 +81,10 @@ def game_menu_keyboard(
         builder.button(text=lang[f"menu-{extra_group_key}"], callback_data=f"game:{extra_group_key}:{game_code}")
         layout.append(1)
     else:
-        builder.button(text=lang["menu-bot"], callback_data=f"game:bot:{game_code}")
+        builder.button(text=lang["menu-bot"], callback_data=f"game:bot:{game_code}", icon_custom_emoji_id=str(UI["games"]))
         layout.append(1)
         if extra_duel_key:
-            builder.button(text=lang[f"menu-{extra_duel_key}"], callback_data=f"game:{extra_duel_key}:{game_code}")
+            builder.button(text=lang[f"menu-{extra_duel_key}"], callback_data=f"game:{extra_duel_key}:{game_code}", icon_custom_emoji_id=str(UI["profile"]))
             layout.append(1)
 
     if extra_setting_key:
