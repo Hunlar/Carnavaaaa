@@ -7,17 +7,18 @@ from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardButton, Inli
 
 from app.services.banner_images import telegram_safe_banner
 from app.keyboards.menus import home_menu_keyboard
+from app.services.custom_emojis import tg_emoji
 
 
 router = Router(name="puffin_brand")
 HELP_BANNER = Path(__file__).resolve().parents[2] / "assets" / "help-banner.jpg"
 
 ABOUT_TEXT = (
-    "🐧 <b>Puffin Game Box</b>\n"
+    f"{tg_emoji('brand', '👑')} <b>Puffin Game Box</b>\n"
     "Telegram için mini oyun platformu.\n\n"
-    "🎮 Oyunları özel sohbetlerde ve gruplarda oynayabilirsin.\n"
+    f"{tg_emoji('games', '🎮')} Oyunları özel sohbetlerde ve gruplarda oynayabilirsin.\n"
     "⭐ Oyun oynayarak XP kazan, seviyeni yükselt ve başarımlar aç.\n\n"
-    "🆘 Destek: @sancakmain\n"
+    f"{tg_emoji('channel', '📱')} Destek: @sancakmain\n"
     "👨‍💻 Geliştirici: @Byatillaozturk"
 )
 
@@ -42,7 +43,7 @@ async def about_command(message: Message) -> None:
 @router.message(Command("help"))
 async def help_command(message: Message) -> None:
     help_text = (
-        "🐧 <b>Puffin Game Box Yardım</b>\n"
+        f"{tg_emoji('help', 'ℹ️')} <b>Puffin Game Box Yardım</b>\n"
         "/start — Ana menü\n"
         "/games — Oyunları listele\n"
         "/profile — Profilin ve XP durumun\n"
@@ -64,8 +65,8 @@ async def help_menu_callback(callback: CallbackQuery) -> None:
         await callback.answer()
         return
     text = (
-        "🐧 <b>Puffin Game Box — Hızlı Başlangıç</b>\n\n"
-        "1. <b>Oyunları keşfet</b> düğmesine dokun.\n"
+        f"{tg_emoji('brand', '👑')} <b>Puffin Game Box — Hızlı Başlangıç</b>\n\n"
+        f"1. {tg_emoji('games', '🎮')} <b>Oyunları keşfet</b> düğmesine dokun.\n"
         "2. Listeden istediğin oyunu seç.\n"
         "3. Oyunun ekranındaki <b>Nasıl oynanır?</b> düğmesini kullan.\n\n"
         "<b>Kısayollar</b>\n"
@@ -73,7 +74,7 @@ async def help_menu_callback(callback: CallbackQuery) -> None:
         "/games — Oyun listesi\n"
         "/profile — Profil ve istatistikler\n"
         "/help — Bu yardım ekranı\n\n"
-        "Bir grupta oynamak için botu gruba ekle ve oyunun grup seçeneğini kullan."
+        f"{tg_emoji('group', '📱')} Bir grupta oynamak için botu gruba ekle ve oyunun grup seçeneğini kullan."
     )
     await callback.message.edit_caption(caption=text, reply_markup=home_menu_keyboard(), parse_mode="HTML") if callback.message.photo else await callback.message.edit_text(text, reply_markup=home_menu_keyboard(), parse_mode="HTML")
     await callback.answer()
