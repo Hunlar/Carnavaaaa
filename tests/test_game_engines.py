@@ -1,7 +1,7 @@
 import unittest
 
 from app.games.uno.game import make_deck, new_game, playable_indices, current_player, draw_card, pass_turn
-from app.games.taboo.game import new_game as new_taboo_game, new_round, current_card, score_card, current_speaker
+from app.games.taboo.game import new_game as new_taboo_game, current_card, score_card, current_speaker
 from app.games.codenames.game import new_game as new_codenames_game, reveal
 from app.games.common.room_rules import RoomRules, get_room_rules
 from app.services.achievements import eligible_achievements
