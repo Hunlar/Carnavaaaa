@@ -1,0 +1,36 @@
+from aiogram import Router
+from aiogram.filters import Command
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
+
+router = Router(name="puffin_brand")
+
+ABOUT_TEXT = (
+    "🐧 <b>Puffin Game Box</b>\n"
+    "Telegram için mini oyun platformu.\n\n"
+    "🎮 Oyunları özel sohbetlerde ve gruplarda oynayabilirsin.\n"
+    "⭐ Oyun oynayarak XP kazan, seviyeni yükselt ve başarımlar aç.\n\n"
+    "🆘 Destek: @sancakmain\n"
+    "👨‍💻 Geliştirici: @Byatillaozturk"
+)
+
+ABOUT_KEYBOARD = InlineKeyboardMarkup(inline_keyboard=[
+    [InlineKeyboardButton(text="🆘 Destek kanalı", url="https://t.me/sancakmain")],
+    [InlineKeyboardButton(text="👨‍💻 Geliştirici", url="https://t.me/Byatillaozturk")],
+])
+
+
+@router.message(Command("about"))
+async def about_command(message: Message) -> None:
+    await message.answer(ABOUT_TEXT, reply_markup=ABOUT_KEYBOARD)
+
+
+@router.message(Command("help"))
+async def help_command(message: Message) -> None:
+    await message.answer(
+        "🐧 <b>Puffin Game Box Yardım</b>\n"
+        "/start — Ana menü\n"
+        "/games — Oyunları listele\n"
+        "/profile — Profilin ve XP durumun\n"
+        "/about — Destek ve geliştirici bilgileri",
+        reply_markup=ABOUT_KEYBOARD,
+    )

@@ -6,6 +6,7 @@ from aiogram import Bot, Dispatcher
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
+from app.services.message_cleanup import GroupBotMessageCleanup
 from app.config import get_settings
 from app.handlers import register_routers
 from app.services.sessions import delete_stale_sessions, expire_stale_group_matches, expire_stale_private_duels
@@ -63,6 +64,7 @@ async def main() -> None:
             token=settings.bot_token,
             default=DefaultBotProperties(parse_mode=ParseMode.MARKDOWN),
         )
+        bot.session.middleware(GroupBotMessageCleanup())
         dp = Dispatcher()
         register_routers(dp)
 
