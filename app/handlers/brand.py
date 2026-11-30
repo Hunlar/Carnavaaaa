@@ -3,7 +3,7 @@ from aiogram.filters import Command
 from pathlib import Path
 from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
-from app.services.custom_emojis import send_pack_emoji_message
+from app.services.custom_emojis import send_pack_emoji_message, send_pack_emoji_photo
 
 router = Router(name="puffin_brand")
 HELP_BANNER = Path(__file__).resolve().parents[2] / "assets" / "help-banner.jpg"
@@ -26,10 +26,7 @@ async def about_command(message: Message) -> None:
 
 @router.message(Command("help"))
 async def help_command(message: Message) -> None:
-    if HELP_BANNER.is_file():
-        await message.answer_photo(FSInputFile(HELP_BANNER))
-    await send_pack_emoji_message(
-        message,
+    help_text = (
         "🐧 Puffin Game Box Yardım\n"
         "/start — Ana menü\n"
         "/games — Oyunları listele\n"
@@ -48,9 +45,12 @@ async def help_command(message: Message) -> None:
         "/missions — Günlük ve haftalık görevler\n"
         "/achievements — Başarımların\n"
         "/myid — Telegram kullanıcı ID'ni göster\n"
-        "/about — Puffin Game Box hakkında",
-        reply_markup=ABOUT_KEYBOARD,
+        "/about — Puffin Game Box hakkında"
     )
+    if HELP_BANNER.is_file():
+        await send_pack_emoji_photo(message, FSInputFile(HELP_BANNER), help_text)
+    else:
+        await send_pack_emoji_message(message, help_text, reply_markup=ABOUT_KEYBOARD)
 
 
 @router.message(Command("myid"))
