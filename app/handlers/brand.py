@@ -37,6 +37,7 @@ async def help_command(message: Message) -> None:
         "/leaveroom <kod> — Odadan ayrıl\n"
         "/missions — Günlük ve haftalık görevler\n"
         "/achievements — Başarımların\n"
+        "/myid — Telegram kullanıcı ID'ni göster\n"
         "/about — Destek ve geliştirici bilgileri",
         reply_markup=ABOUT_KEYBOARD,
     )
