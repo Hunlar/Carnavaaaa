@@ -14,6 +14,7 @@ from app.db.models import GameSession, GameStat, SessionMode, SessionPlayer, Ses
 from app.db.session import SessionLocal
 from app.services.levels import LEVELS, LevelDef, get_level, xp_for_result
 from app.services.users import get_display_name
+from app.services.progression import record_result_progress
 
 
 INVITE_TTL_DAYS = 7          # days before an unjoined duel invite expires
@@ -572,6 +573,7 @@ async def record_game_result(
                     .values(last_win_date=u_last, current_win_streak=u_cur, best_win_streak=u_best)
                 )
 
+        await record_result_progress(session, user_id, result)
         await session.commit()
 
     return XPGain(xp=xp_gain, level_up=level_up_def)
