@@ -339,6 +339,16 @@ GAMES: list[GameConfig] = [
             kind="mode",
         ),
     ),
+    # Taboo is a group-first word game with localised cards.
+    GameConfig(
+        code="tabu",
+        cmds=["tabu"],
+        menu_fn="app.handlers.tabu:open_tabu_menu",
+        open_suffix="tabu", open_text_fn="app.handlers.tabu:_menu_text",
+        keyboard=KeyboardConfig(None, None, "group"),
+        stat=StatConfig(variant=False, fields=["played", "wins", "losses", "draws"]),
+        menu_page=2, menu_row=5, group_row=4,
+    ),
     # ── Page 2 (continued) ────────────────────────────────────────────────────
     # Row 1: Mines | Rand  (random pairs with minesweeper)
     GameConfig(
