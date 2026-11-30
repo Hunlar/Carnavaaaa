@@ -1,16 +1,16 @@
-"""Best-effort cleanup of ordinary bot and command messages in Telegram groups.
+"""Best-effort cleanup of ordinary bot and menu messages in Telegram groups.
 
-Messages with inline keyboards are deliberately excluded because they may be
-active game controls. Private-chat messages are never touched.
+Only newly sent messages are considered. Edited game boards are never scheduled
+for deletion, even if Telegram omits their existing inline keyboard in the edit
+response. Active game and invitation keyboards are preserved.
 """
 import asyncio
 import logging
 from typing import Any, Awaitable, Callable
 
-from aiogram import Bot
+from aiogram import BaseMiddleware, Bot
 from aiogram.methods import TelegramMethod
 from aiogram.types import Message, TelegramObject
-from aiogram import BaseMiddleware
 
 log = logging.getLogger(__name__)
 _DELETE_AFTER_SECONDS = 10
@@ -24,18 +24,36 @@ async def _delete_later(bot: Bot, chat_id: int, message_id: int) -> None:
         log.debug("Could not auto-delete message %s in %s: %s", message_id, chat_id, exc)
 
 
+def _is_menu_message(message: Message) -> bool:
+    """Recognize navigation/game-selection menus without matching game boards."""
+    markup = message.reply_markup
+    if markup is None or not getattr(markup, "inline_keyboard", None):
+        return False
+    for row in markup.inline_keyboard:
+        for button in row:
+            data = button.callback_data or ""
+            if data.startswith(("menu:", "game:")):
+                return True
+    return False
+
+
 class GroupBotMessageCleanup:
-    """Aiogram session middleware for outgoing Telegram API calls."""
+    """Aiogram session middleware for newly sent bot messages."""
 
     async def __call__(self, make_request, bot: Bot, method: TelegramMethod):
         result = await make_request(bot, method)
-        if isinstance(result, Message):
+
+        # EditMessageText/EditMessageReplyMarkup can return a Message whose
+        # reply_markup is absent from the response. Treating that as a new
+        # plain message deleted active game boards after the cleanup delay.
+        is_new_message = method.__class__.__name__.startswith("Send")
+        if is_new_message and isinstance(result, Message):
             message = result
             if (
                 message.chat.type in {"group", "supergroup"}
                 and message.from_user is not None
                 and message.from_user.is_bot
-                and message.reply_markup is None
+                and (message.reply_markup is None or _is_menu_message(message))
             ):
                 asyncio.create_task(_delete_later(bot, message.chat.id, message.message_id))
         return result
