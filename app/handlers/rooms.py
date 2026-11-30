@@ -43,7 +43,7 @@ async def room_command(message: Message) -> None:
         [InlineKeyboardButton(text="▶️ Başlat", callback_data=f"room:start:{room.id}")],
     ])
     await message.answer(
-        f"🐧 *Puffin oyun odası*\nOyun: *{game_code}*\nOda kodu: <code>{room.code}</code>\n"
+        f"🐧 *Puffin oyun odası*\nOyun: *{game_code}*\nOda kodu: `{room.code}`\n"
         "Oyuncular katıldıktan sonra oda sahibi başlatabilir.",
         reply_markup=keyboard,
     )
@@ -157,7 +157,7 @@ async def party_create_callback(callback: CallbackQuery) -> None:
         [InlineKeyboardButton(text="▶️ Oyunu başlat", callback_data=f"room:start:{room.id}")],
     ])
     await callback.message.answer(
-        f"🐧 *Puffin {game_code.upper()} odası*\nOda kodu: <code>{room.code}</code>\n"
+        f"🐧 *Puffin {game_code.upper()} odası*\nOda kodu: `{room.code}`\n"
         "Arkadaşların katıldıktan sonra oda sahibi oyunu başlatabilir.",
         reply_markup=keyboard,
     )
