@@ -22,7 +22,7 @@ async def room_command(message: Message) -> None:
         return
     parts = (message.text or "").split(maxsplit=2)
     if len(parts) < 2:
-        await message.answer("Kullanım: /room <oyun_kodu> [private|group]\nÖrnek: /room uno group")
+        await message.answer("Kullanım: /room oyun_kodu [private|group]\nÖrnek: /room uno group")
         return
     game_code = parts[1].lower()
     if game_code not in PLAYABLE_ROOM_GAMES:
