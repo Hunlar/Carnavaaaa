@@ -88,6 +88,9 @@ class WordChainTests(unittest.TestCase):
         play_word(state, 2, "tarla")
         self.assertEqual(state["turn"], 0)
 
+    def test_turkish_dotted_i_normalization(self):
+        self.assertEqual(normalize_word("İnek"), "inek")
+
     def test_repeated_and_wrong_letter_rejected(self):
         state = new_wordchain_game([1, 2])
         with self.assertRaises(ValueError):
