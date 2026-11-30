@@ -76,6 +76,7 @@ async def leave_room(room_id: int, user_id: int) -> tuple[GameRoom | None, str]:
         if player is None:
             return room, "not_member"
         await db.delete(player)
+        db.add(GameEvent(room_id=room.id, actor_user_id=user_id, event_type="player_left", payload={}))
         await db.flush()
         remaining = sorted((p for p in room.players if p.user_id != user_id), key=lambda p: p.seat_no)
         if not remaining:
@@ -104,6 +105,7 @@ async def start_room(room_id: int, requester_user_id: int) -> tuple[GameRoom | N
         if not rules.can_start(len(room.players)):
             return room, "not_enough_players"
         room.status = RoomStatus.active
+        db.add(GameEvent(room_id=room.id, actor_user_id=requester_user_id, event_type="room_started", payload={"players": len(room.players)}))
         room.started_at = datetime.now(timezone.utc)
         await db.commit()
         await db.refresh(room)
@@ -126,6 +128,7 @@ async def expire_rooms() -> int:
         rooms = result.scalars().all()
         for room in rooms:
             room.status = RoomStatus.expired
+            db.add(GameEvent(room_id=room.id, event_type="room_expired", payload={}))
         if rooms:
             await db.commit()
         return len(rooms)
