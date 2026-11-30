@@ -162,3 +162,16 @@ async def party_create_callback(callback: CallbackQuery) -> None:
         reply_markup=keyboard,
     )
     await callback.answer("Oda oluşturuldu.")
+
+
+@router.callback_query(F.data == "party:menu")
+async def party_menu_callback(callback: CallbackQuery) -> None:
+    if callback.message is None:
+        return
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🃏 UNO", callback_data="party:create:uno")],
+        [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
+        [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
+    ])
+    await callback.message.edit_text("🐧 <b>Puffin Parti Oyunları</b>\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
+    await callback.answer()
