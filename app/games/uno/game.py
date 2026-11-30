@@ -29,7 +29,7 @@ def new_game(player_ids: list[int], rng: random.Random | None = None) -> dict[st
     deck = make_deck(rng)
     hands = {str(pid): [deck.pop() for _ in range(7)] for pid in player_ids}
     discard = deck.pop()
-    while discard["value"] in {"wild_draw4", "wild"}:
+    while not discard["value"].isdigit():
         deck.insert(0, discard)
         discard = deck.pop()
     return {
