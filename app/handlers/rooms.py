@@ -32,6 +32,9 @@ async def room_command(message: Message) -> None:
     if visibility == "private" and message.chat.type != "private":
         await message.answer("Özel oda oluşturmak için botla özel sohbetten /room komutunu kullan.")
         return
+    if visibility == "private" and game_code != "uno":
+        await message.answer("Tabu ve Codenames ortak oyun tahtası gerektirir; bu oyunları grupta başlat. Özel sohbette UNO oynayabilirsin.")
+        return
     user = await upsert_user(message.from_user)
     try:
         room = await create_room(user.id, message.chat.id, game_code, visibility)
@@ -136,11 +139,13 @@ async def leave_room_command(message: Message) -> None:
 
 @router.message(Command("party"))
 async def party_menu(message: Message) -> None:
-    keyboard = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🃏 UNO", callback_data="party:create:uno")],
-        [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
-        [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
-    ])
+    choices = [[InlineKeyboardButton(text="🃏 UNO", callback_data="party:create:uno")]]
+    if message.chat.type in {"group", "supergroup"}:
+        choices.extend([
+            [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
+            [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
+        ])
+    keyboard = InlineKeyboardMarkup(inline_keyboard=choices)
     await message.answer("🐧 *Puffin Parti Oyunları*\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
 
 
@@ -150,6 +155,9 @@ async def party_create_callback(callback: CallbackQuery) -> None:
         return
     game_code = callback.data.rsplit(":", 1)[-1]
     visibility = "group" if callback.message.chat.type in {"group", "supergroup"} else "private"
+    if visibility == "private" and game_code != "uno":
+        await callback.answer("Tabu ve Codenames gruplarda oynanır; özel sohbette UNO seçebilirsin.", show_alert=True)
+        return
     user = await upsert_user(callback.from_user)
     room = await create_room(user.id, callback.message.chat.id, game_code, visibility)
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
@@ -168,10 +176,12 @@ async def party_create_callback(callback: CallbackQuery) -> None:
 async def party_menu_callback(callback: CallbackQuery) -> None:
     if callback.message is None:
         return
-    keyboard = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🃏 UNO", callback_data="party:create:uno")],
-        [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
-        [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
-    ])
+    choices = [[InlineKeyboardButton(text="🃏 UNO", callback_data="party:create:uno")]]
+    if callback.message.chat.type in {"group", "supergroup"}:
+        choices.extend([
+            [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
+            [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
+        ])
+    keyboard = InlineKeyboardMarkup(inline_keyboard=choices)
     await callback.message.edit_text("🐧 *Puffin Parti Oyunları*\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
     await callback.answer()
