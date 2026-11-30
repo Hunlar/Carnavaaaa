@@ -1,8 +1,8 @@
 LANGUAGE_CHOICES = {
-    "🇹🇷 Türkçe": "tr",
-    "🇬🇧 English": "en",
-    "🇫🇮 Suomi": "fi",
-    "🇷🇺 Русский": "ru",
+    "Türkçe": "tr",
+    "English": "en",
+    "Suomi": "fi",
+    "Русский": "ru",
 }
 
 _EN = list("abcdefghijklmnopqrstuvwxyz")
