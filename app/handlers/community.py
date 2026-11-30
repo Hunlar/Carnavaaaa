@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 import random
+from html import escape
 
 from aiogram import F, Router
 from aiogram.filters import Command, CommandObject
 from aiogram.types import BotCommand, Message
-from sqlalchemy import select, update
+from sqlalchemy import select
 
-from app.db.models import GameSession, SessionMode, SessionStatus, SessionPlayer, User, GameStat
+from app.db.models import GameSession, SessionMode, SessionStatus
 from app.db.session import SessionLocal
 from app.handlers.common import GAMES, cmd_start
 from app.i18n.translator import get_language_pack
@@ -117,11 +118,11 @@ async def opinion_command(message: Message, command: CommandObject) -> None:
 async def invite_command(message: Message) -> None:
     if message.reply_to_message and message.reply_to_message.from_user:
         target = message.reply_to_message.from_user
-        mention = f'<a href="tg://user?id={target.id}">{(target.full_name or "Oyuncu")}</a>'
+        mention = f'<a href="tg://user?id={target.id}">{escape(target.full_name or "Oyuncu")}</a>'
         await message.answer(f"🎮 {mention}, oyuna davetlisin! /start yazıp Puffin Game Box'ı aç.", parse_mode="HTML")
         return
     if message.from_user:
-        mention = f'<a href="tg://user?id={message.from_user.id}">{message.from_user.full_name}</a>'
+        mention = f'<a href="tg://user?id={message.from_user.id}">{escape(message.from_user.full_name)}</a>'
         await message.answer(f"🎮 {mention} seni bir oyuna davet ediyor! Bir oyun seçip katıl.", parse_mode="HTML")
     else:
         await message.answer("Bir kullanıcı mesajına yanıt verip /cagir yaz.")
