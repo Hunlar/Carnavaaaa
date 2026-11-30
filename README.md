@@ -167,6 +167,7 @@ app/
 - Bot: https://t.me/PuffinGameBot
 - `/about`, `/help`, `/room <game_code> [private|group]`, `/joinroom <code>`, `/leaveroom <code>`
 - `/missions`, `/achievements`
+- UNO group/private rooms are playable with private card delivery; Taboo and Codenames game UIs are still in development.
 - Owner-only `/admin` and `/broadcast` (set numeric Telegram IDs in `ADMIN_IDS`)
 - Ordinary bot messages in groups without inline keyboards are removed after 10 seconds. Game controls and user messages are preserved.
 - New room/progression schema is applied by Alembic revision `d9e2f4a6b810`.
