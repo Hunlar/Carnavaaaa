@@ -6,6 +6,8 @@ from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMar
 from app.services.rooms import create_room, get_room, get_room_by_id, join_room, leave_room, start_room
 from app.games.uno.game import new_game as new_uno_game
 from app.handlers.uno import launch_uno_room
+from app.games.codenames.game import new_game as new_codenames_game
+from app.handlers.codenames import launch_codenames
 from app.games.common.room_rules import ROOM_RULES
 from app.services.users import upsert_user
 
