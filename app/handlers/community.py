@@ -10,7 +10,7 @@ from sqlalchemy import select, update
 
 from app.db.models import GameSession, SessionMode, SessionStatus, SessionPlayer, User, GameStat
 from app.db.session import SessionLocal
-from app.handlers.common import GAMES
+from app.handlers.common import GAMES, cmd_start
 from app.i18n.translator import get_language_pack
 from app.services.sessions import get_global_leaderboard, format_leaderboard_text
 from app.services.users import upsert_user
@@ -66,7 +66,7 @@ def _lang(message: Message):
 
 @router.message(Command("baslat", "basla"))
 async def start_alias(message: Message) -> None:
-    await message.answer("🐧 Puffin Game Box'a hoş geldin! Ana menüyü açmak için /start yaz.")
+    await cmd_start(message)
 
 
 @router.message(Command("rehber"))
