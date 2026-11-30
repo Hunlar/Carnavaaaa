@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field as dc_field
+from pathlib import Path
 from datetime import datetime, timezone
 from importlib import import_module
 from typing import Any, Callable
@@ -6,12 +7,14 @@ from typing import Any, Callable
 from aiogram import F, Router
 from aiogram.enums import ButtonStyle
 from aiogram.filters import Command, CommandObject, CommandStart
-from aiogram.types import CallbackQuery, InlineKeyboardMarkup, Message
+from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardMarkup, Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from app.handlers.duels import handle_private_duel_start
 from app.handlers.utils import safe_edit
 from app.services.custom_emojis import send_pack_emoji_message
+
+START_BANNER = Path(__file__).resolve().parents[2] / "assets" / "start-banner.jpg"
 from app.i18n.translator import LanguagePack, get_language_pack, pick
 from app.keyboards.menus import game_menu_keyboard, main_menu_keyboard
 from app.services.sessions import (
@@ -547,6 +550,8 @@ async def _open_main_menu(
     if edit:
         await safe_edit(message, text, reply_markup=markup)
     else:
+        if START_BANNER.is_file():
+            await message.answer_photo(FSInputFile(START_BANNER))
         await send_pack_emoji_message(message, text, reply_markup=markup)
     if context == "greeting":
         await update_user_settings(user.id, {"last_seen_at": now_iso()})
