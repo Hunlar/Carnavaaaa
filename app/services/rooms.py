@@ -132,3 +132,34 @@ async def expire_rooms() -> int:
         if rooms:
             await db.commit()
         return len(rooms)
+
+
+async def get_room_by_id(room_id: int) -> GameRoom | None:
+    async with SessionLocal() as db:
+        result = await db.execute(select(GameRoom).where(GameRoom.id == room_id)
+                                  .options(selectinload(GameRoom.players)))
+        return result.scalar_one_or_none()
+
+
+async def update_room_state(room_id: int, state: dict) -> GameRoom | None:
+    async with SessionLocal() as db:
+        room = (await db.execute(select(GameRoom).where(GameRoom.id == room_id).with_for_update())).scalar_one_or_none()
+        if room is None or room.status != RoomStatus.active:
+            return None
+        room.state = state
+        await db.commit()
+        await db.refresh(room)
+        return room
+
+
+async def finish_room(room_id: int, state: dict) -> GameRoom | None:
+    async with SessionLocal() as db:
+        room = (await db.execute(select(GameRoom).where(GameRoom.id == room_id).with_for_update())).scalar_one_or_none()
+        if room is None:
+            return None
+        room.state = state
+        room.status = RoomStatus.finished
+        db.add(GameEvent(room_id=room.id, event_type="room_finished", payload={"winner": state.get("winner")}))
+        await db.commit()
+        await db.refresh(room)
+        return room
