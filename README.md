@@ -165,7 +165,7 @@ app/
 - Support: https://t.me/sancakmain
 - Developer: https://t.me/Byatillaozturk
 - Bot: https://t.me/PuffinGameBot
-- `/about`, `/help`, `/room <game_code> [private|group]`, `/joinroom <code>`, `/leaveroom <code>`
+- `/party` opens the UNO, Taboo and Codenames room menu.\n- `/about`, `/help`, `/room <game_code> [private|group]`, `/joinroom <code>`, `/leaveroom <code>`
 - `/missions`, `/achievements`
 - UNO, Taboo and Codenames have room-based Telegram gameplay. UNO hands and Taboo clue cards are delivered privately; Codenames spymaster keys are private and clues are given with `/clue ROOM_CODE WORD COUNT`.
 - Owner-only `/admin` and `/broadcast` (set numeric Telegram IDs in `ADMIN_IDS`)
