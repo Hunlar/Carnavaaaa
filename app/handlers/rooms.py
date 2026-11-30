@@ -72,13 +72,17 @@ async def room_start_callback(callback: CallbackQuery) -> None:
     if pending_room is None:
         await callback.answer("Oda bulunamadı.", show_alert=True)
         return
-    if pending_room.game_code != "uno":
-        await callback.answer("Bu oyunun Telegram oyun arayüzü henüz tamamlanmadı. Şimdilik UNO oynanabilir.", show_alert=True)
+    if pending_room.game_code not in {"uno", "codenames"}:
+        await callback.answer("Bu oyunun Telegram oyun arayüzü henüz tamamlanmadı.", show_alert=True)
         return
     room, status = await start_room(room_id, user.id)
     if status == "started" and room is not None and callback.message is not None:
-        state = new_uno_game([player.user_id for player in room.players])
-        await launch_uno_room(callback.bot, room, state, callback.message.message_id)
+        if room.game_code == "uno":
+            state = new_uno_game([player.user_id for player in room.players])
+            await launch_uno_room(callback.bot, room, state, callback.message.message_id)
+        elif room.game_code == "codenames":
+            state = new_codenames_game()
+            await launch_codenames(callback.bot, room, state, callback.message.message_id)
     messages = {
         "not_found": "Oda bulunamadı.", "not_owner": "Yalnızca oda sahibi başlatabilir.",
         "not_open": "Oda başlatılamıyor.", "not_enough_players": "Bu oyun için yeterli oyuncu yok.",
