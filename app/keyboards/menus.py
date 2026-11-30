@@ -4,6 +4,8 @@ from aiogram.enums import ButtonStyle, ChatType
 from aiogram.types import InlineKeyboardMarkup
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
+from app.services.custom_emojis import UI, GAME_EMOJI_IDS
+
 
 def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> InlineKeyboardMarkup:
     # Deferred import to avoid circular dependency (common.py imports menus.py at top level)
@@ -37,7 +39,7 @@ def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> I
     if chat_type in ("group", "supergroup"):
         group_games = [g for g in GAMES if g.group_row is not None]
         _add_game_rows(group_games, lambda g: g.group_row)
-        builder.button(text=lang["menu-top"], callback_data="menu:top", style=ButtonStyle.PRIMARY)
+        builder.button(text=lang["menu-top"], callback_data="menu:top", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["leaderboard"]))
         builder.button(text=lang["menu-donate"], callback_data="menu:donate", style=ButtonStyle.SUCCESS)
         layout.append(2)
     else:
@@ -55,7 +57,7 @@ def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> I
         builder.button(text=lang["menu-top"], callback_data="menu:top", style=ButtonStyle.PRIMARY)
         builder.button(text=lang["menu-donate"], callback_data="menu:donate", style=ButtonStyle.SUCCESS)
         layout.append(2)
-        builder.button(text=lang["menu-profile"], callback_data="menu:profile", style=ButtonStyle.SUCCESS)
+        builder.button(text=lang["menu-profile"], callback_data="menu:profile", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["profile"]))
         builder.button(text=lang["menu-feedback"], callback_data="menu:feedback", style=ButtonStyle.SUCCESS)
         layout.append(2)
 
@@ -88,10 +90,10 @@ def game_menu_keyboard(
         builder.button(text=lang[f"menu-{extra_setting_key}"], callback_data=f"game:{extra_setting_key}:{game_code}")
         layout.append(1)
 
-    builder.button(text=lang["menu-stat"], callback_data=f"game:stat:{game_code}", style=ButtonStyle.PRIMARY)
-    builder.button(text=lang["menu-top"], callback_data=f"game:top:{game_code}", style=ButtonStyle.PRIMARY)
+    builder.button(text=lang["menu-stat"], callback_data=f"game:stat:{game_code}", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["profile"]))
+    builder.button(text=lang["menu-top"], callback_data=f"game:top:{game_code}", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["leaderboard"]))
     layout.append(2)
-    builder.button(text=lang["menu-help"], callback_data=f"game:help:{game_code}", style=ButtonStyle.SUCCESS)
+    builder.button(text=lang["menu-help"], callback_data=f"game:help:{game_code}", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["help"]))
     builder.button(text=lang["main-back"], callback_data="main:back", style=ButtonStyle.SUCCESS)
     layout.append(2)
 
@@ -153,11 +155,11 @@ def rankings_keyboard(lang: dict[str, str]) -> InlineKeyboardMarkup:
 def home_menu_keyboard() -> InlineKeyboardMarkup:
     """Simple first screen for users who are new to the bot."""
     builder = InlineKeyboardBuilder()
-    builder.button(text="🎮 Oyunları keşfet", callback_data="menu:games", style=ButtonStyle.PRIMARY)
-    builder.button(text="👤 Profilim", callback_data="menu:profile", style=ButtonStyle.SUCCESS)
-    builder.button(text="🏆 Liderlik tablosu", callback_data="menu:top")
-    builder.button(text="ℹ️ Nasıl kullanılır?", callback_data="menu:help")
-    builder.button(text="📢 Destek kanalı", url="https://t.me/sancakmain")
-    builder.button(text="👥 Destek grubu", url="https://t.me/ozturkordusu")
+    builder.button(text="Oyunları keşfet", callback_data="menu:games", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["games"]))
+    builder.button(text="Profilim", callback_data="menu:profile", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["profile"]))
+    builder.button(text="Liderlik tablosu", callback_data="menu:top", icon_custom_emoji_id=str(UI["leaderboard"]))
+    builder.button(text="Nasıl kullanılır?", callback_data="menu:help", icon_custom_emoji_id=str(UI["help"]))
+    builder.button(text="Destek kanalı", url="https://t.me/sancakmain", icon_custom_emoji_id=str(UI["channel"]))
+    builder.button(text="Destek grubu", url="https://t.me/ozturkordusu", icon_custom_emoji_id=str(UI["group"]))
     builder.adjust(1, 2, 1, 2)
     return builder.as_markup()
