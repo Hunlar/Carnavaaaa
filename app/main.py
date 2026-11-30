@@ -8,6 +8,7 @@ from aiogram.enums import ParseMode
 
 from app.services.message_cleanup import GroupBotMessageCleanup
 from app.services.rooms import expire_rooms
+from app.services.redis_client import close_redis
 from app.config import get_settings
 from app.handlers import register_routers
 from app.services.sessions import delete_stale_sessions, expire_stale_group_matches, expire_stale_private_duels
@@ -62,6 +63,7 @@ async def main() -> None:
     try:
         await expire_stale_private_duels()
         await expire_stale_group_matches()
+        await expire_rooms()
 
         bot = Bot(
             token=settings.bot_token,
@@ -77,6 +79,7 @@ async def main() -> None:
         finally:
             cleanup_task.cancel()
     finally:
+        await close_redis()
         await runner.cleanup()
 
 
