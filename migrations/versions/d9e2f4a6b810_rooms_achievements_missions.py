@@ -17,8 +17,6 @@ room_status = sa.Enum("lobby", "active", "finished", "cancelled", "expired", nam
 
 
 def upgrade() -> None:
-    bind = op.get_bind()
-    room_status.create(bind, checkfirst=True)
     op.create_table(
         "game_rooms",
         sa.Column("id", sa.Integer(), primary_key=True),
