@@ -12,7 +12,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 from app.handlers.duels import handle_private_duel_start
 from app.handlers.utils import safe_edit
-from app.services.custom_emojis import send_pack_emoji_message
+from app.services.custom_emojis import send_pack_emoji_message, send_pack_emoji_photo
 
 START_BANNER = Path(__file__).resolve().parents[2] / "assets" / "start-banner.jpg"
 from app.i18n.translator import LanguagePack, get_language_pack, pick
@@ -551,8 +551,9 @@ async def _open_main_menu(
         await safe_edit(message, text, reply_markup=markup)
     else:
         if START_BANNER.is_file():
-            await message.answer_photo(FSInputFile(START_BANNER))
-        await send_pack_emoji_message(message, text, reply_markup=markup)
+            await send_pack_emoji_photo(message, FSInputFile(START_BANNER), text, reply_markup=markup)
+        else:
+            await send_pack_emoji_message(message, text, reply_markup=markup)
     if context == "greeting":
         await update_user_settings(user.id, {"last_seen_at": now_iso()})
 
