@@ -132,3 +132,33 @@ async def leave_room_command(message: Message) -> None:
               "already_started": "Oyun başladıktan sonra odadan ayrılamazsın.",
               "not_found": "Oda bulunamadı."}
     await message.answer(labels.get(status, status))
+
+
+@router.message(Command("party"))
+async def party_menu(message: Message) -> None:
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="🃏 UNO", callback_data="party:create:uno")],
+        [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
+        [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
+    ])
+    await message.answer("🐧 <b>Puffin Parti Oyunları</b>\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
+
+
+@router.callback_query(F.data.startswith("party:create:"))
+async def party_create_callback(callback: CallbackQuery) -> None:
+    if not callback.from_user or callback.message is None:
+        return
+    game_code = callback.data.rsplit(":", 1)[-1]
+    visibility = "group" if callback.message.chat.type in {"group", "supergroup"} else "private"
+    user = await upsert_user(callback.from_user)
+    room = await create_room(user.id, callback.message.chat.id, game_code, visibility)
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="➕ Oyuncu olarak katıl", callback_data=f"room:join:{room.code}")],
+        [InlineKeyboardButton(text="▶️ Oyunu başlat", callback_data=f"room:start:{room.id}")],
+    ])
+    await callback.message.answer(
+        f"🐧 <b>Puffin {game_code.upper()} odası</b>\nOda kodu: <code>{room.code}</code>\n"
+        "Arkadaşların katıldıktan sonra oda sahibi oyunu başlatabilir.",
+        reply_markup=keyboard,
+    )
+    await callback.answer("Oda oluşturuldu.")
