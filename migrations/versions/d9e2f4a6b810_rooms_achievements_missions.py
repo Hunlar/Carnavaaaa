@@ -66,6 +66,19 @@ def upgrade() -> None:
         sa.UniqueConstraint("code", name="uq_achievements_code"),
     )
     op.create_index("ix_achievements_code", "achievements", ["code"])
+    op.bulk_insert(
+        sa.table("achievements",
+            sa.column("code", sa.String), sa.column("title", sa.String),
+            sa.column("description", sa.Text), sa.column("xp_reward", sa.Integer)),
+        [
+            {"code": "first_game", "title": "First Steps", "description": "Finish your first game.", "xp_reward": 25},
+            {"code": "first_win", "title": "Winner", "description": "Win your first game.", "xp_reward": 50},
+            {"code": "games_10", "title": "Regular", "description": "Finish 10 games.", "xp_reward": 75},
+            {"code": "games_100", "title": "Veteran", "description": "Finish 100 games.", "xp_reward": 250},
+            {"code": "wins_10", "title": "On a Roll", "description": "Win 10 games.", "xp_reward": 150},
+            {"code": "streak_5", "title": "Unstoppable", "description": "Reach a five-win streak.", "xp_reward": 200},
+        ],
+    )
 
     op.create_table(
         "user_achievements",
