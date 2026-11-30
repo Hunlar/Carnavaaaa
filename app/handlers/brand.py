@@ -9,14 +9,10 @@ ABOUT_TEXT = (
     "Telegram için mini oyun platformu.\n\n"
     "🎮 Oyunları özel sohbetlerde ve gruplarda oynayabilirsin.\n"
     "⭐ Oyun oynayarak XP kazan, seviyeni yükselt ve başarımlar aç.\n\n"
-    "🆘 Destek: @sancakmain\n"
-    "👨‍💻 Geliştirici: @Byatillaozturk"
+    "🆘 Destek ve iletişim bağlantıları yakında duyurulacak."
 )
 
-ABOUT_KEYBOARD = InlineKeyboardMarkup(inline_keyboard=[
-    [InlineKeyboardButton(text="🆘 Destek kanalı", url="https://t.me/sancakmain")],
-    [InlineKeyboardButton(text="👨‍💻 Geliştirici", url="https://t.me/Byatillaozturk")],
-])
+ABOUT_KEYBOARD = None
 
 
 @router.message(Command("about"))
@@ -39,7 +35,7 @@ async def help_command(message: Message) -> None:
         "/missions — Günlük ve haftalık görevler\n"
         "/achievements — Başarımların\n"
         "/myid — Telegram kullanıcı ID'ni göster\n"
-        "/about — Destek ve geliştirici bilgileri",
+        "/about — Puffin Game Box hakkında",
         reply_markup=ABOUT_KEYBOARD,
     )
 
