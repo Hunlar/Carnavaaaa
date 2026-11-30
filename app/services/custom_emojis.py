@@ -1,8 +1,8 @@
 """Telegram Premium custom emoji IDs grouped by their intended UI area.
 
 Custom emoji are rendered in message text via Telegram HTML <tg-emoji> tags.
-Inline keyboard button labels intentionally keep standard emoji: Telegram does
-not support custom-emoji entities in inline button text.
+Inline keyboard buttons use Telegram's dedicated custom-emoji icon field; the
+button text itself stays clean and localized.
 """
 
 AI_EMOJI_IDS = (
