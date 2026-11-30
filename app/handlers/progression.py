@@ -20,7 +20,7 @@ async def missions_command(message: Message) -> None:
     async with SessionLocal() as db:
         result = await db.execute(select(MissionProgress).where(MissionProgress.user_id == user.id))
         rows = {(r.mission_code, r.period_key): r for r in result.scalars().all()}
-        lines = ["🎯 <b>Görevlerin</b>"]
+        lines = ["🎯 *Görevlerin*"]
         buttons = []
         for mission in MISSIONS:
             row = rows.get((mission.code, period_key(mission.cadence)))
@@ -29,7 +29,7 @@ async def missions_command(message: Message) -> None:
             completed = bool(row and row.completed_at)
             status = "✅ Alındı" if claimed else ("🎁 Ödül hazır" if completed else f"{progress}/{mission.target}")
             cadence = "Haftalık" if mission.cadence == "weekly" else "Günlük"
-            lines.append(f"• <b>{mission.title}</b> ({cadence}): {status} — {mission.reward_xp} XP")
+            lines.append(f"• *{mission.title}* ({cadence}): {status} — {mission.reward_xp} XP")
             if completed and not claimed:
                 buttons.append([InlineKeyboardButton(text=f"🎁 {mission.title} ödülünü al", callback_data=f"mission:claim:{mission.code}")])
         markup = InlineKeyboardMarkup(inline_keyboard=buttons) if buttons else None
@@ -65,7 +65,7 @@ async def achievements_command(message: Message) -> None:
     if not rows:
         await message.answer("🏅 Henüz başarım açmadın. Oyun oyna ve ilk başarımını kazan!")
         return
-    lines = ["🏅 <b>Başarımların</b>"]
+    lines = ["🏅 *Başarımların*"]
     for achievement, unlocked_at in rows:
-        lines.append(f"• <b>{achievement.title}</b> — {achievement.description} (+{achievement.xp_reward} XP)")
+        lines.append(f"• *{achievement.title}* — {achievement.description} (+{achievement.xp_reward} XP)")
     await message.answer("\n".join(lines))
