@@ -1,5 +1,6 @@
 import json
 import random
+from contextvars import ContextVar, Token
 from functools import lru_cache
 from pathlib import Path
 
@@ -11,6 +12,15 @@ from app.i18n.languages import LANGUAGE_CHOICES
 I18N_PATH = Path(__file__).with_name("languages.json")
 DEFAULT_LANGUAGE = "en"
 SUPPORTED_LANGUAGES: frozenset[str] = frozenset(LANGUAGE_CHOICES.values())
+_ACTIVE_CHAT_LANGUAGE: ContextVar[str | None] = ContextVar("active_chat_language", default=None)
+
+
+def set_active_chat_language(language_code: str | None) -> Token:
+    return _ACTIVE_CHAT_LANGUAGE.set(normalize_language_code(language_code) if language_code else None)
+
+
+def reset_active_chat_language(token: Token) -> None:
+    _ACTIVE_CHAT_LANGUAGE.reset(token)
 
 # Language pack values are strings for most keys, but list[str] for keys with
 # multiple random variants (e.g. greetings: hi-new, hi-away, hi-today, hi-return).
@@ -30,9 +40,10 @@ def normalize_language_code(language_code: str | None) -> str:
     return short_code if short_code in SUPPORTED_LANGUAGES else DEFAULT_LANGUAGE
 
 
-def get_language_pack(language_code: str | None) -> LanguagePack:
+def get_language_pack(language_code: str | None, *, respect_chat: bool = True) -> LanguagePack:
     translations = load_translations()
-    normalized = normalize_language_code(language_code)
+    chat_language = _ACTIVE_CHAT_LANGUAGE.get() if respect_chat else None
+    normalized = normalize_language_code(chat_language or language_code)
     default_pack = translations[DEFAULT_LANGUAGE]
     if normalized == DEFAULT_LANGUAGE:
         return default_pack
