@@ -200,3 +200,11 @@ async def uno_pass(callback: CallbackQuery) -> None:
         await callback.answer(str(exc), show_alert=True)
         return
     await _persist_and_advance(callback, room_id, state, "Oyuncu pas geçti.")
+
+
+async def launch_uno_room(bot, room, state: dict, message_id: int) -> None:
+    state["chat_id"] = room.chat_id
+    state["group_message_id"] = message_id
+    await update_room_state(room.id, state)
+    await _publish(bot, room, state, "Kartların özel mesajına gönderilecek. Bota /start göndermiş olmalısın.")
+    await _send_turn(bot, room.id, state)
