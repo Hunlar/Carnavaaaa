@@ -166,10 +166,10 @@ app/
 - Developer: https://t.me/Byatillaozturk
 - Bot: https://t.me/PuffinGameBot
 - `/party` opens the UNO, Taboo, Codenames and Quiz room menu.
-- `/about`, `/help`, `/room <game_code> [private|group]`, `/joinroom <code>`, `/leaveroom <code>`
+- `/about`, `/help`, `/room <game_code> [private|group]`, `/joinroom <code>`, `/leaveroom <code>`, `/kickroom <code>` (reply to a player), `/quiznext <code>`
 - `/missions`, `/achievements`
 - UNO, Taboo, Codenames and Quiz have room-based Telegram gameplay. UNO hands and Taboo clue cards are delivered privately; Codenames spymaster keys are private and clues are given with `/clue ROOM_CODE WORD COUNT`.
-- Owner-only `/admin` and `/broadcast` (set numeric Telegram IDs in `ADMIN_IDS`)
+- `/myid` displays the numeric Telegram ID needed for `ADMIN_IDS`\n- Owner-only `/admin` and `/broadcast` (set numeric Telegram IDs in `ADMIN_IDS`)
 - Ordinary bot messages in groups without inline keyboards are removed after 10 seconds. Game controls and user messages are preserved.
 - New room/progression schema is applied by Alembic revision `d9e2f4a6b810`.
 
