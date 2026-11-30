@@ -115,6 +115,16 @@ async def join_room_command(message: Message) -> None:
     if len(parts) != 2:
         await message.answer("Kullanım: /joinroom ODA_KODU")
         return
+    target_room = await get_room(parts[1].strip())
+    if target_room is None:
+        await message.answer("Oda bulunamadı.")
+        return
+    if target_room.visibility == "group" and (message.chat.type not in {"group", "supergroup"} or message.chat.id != target_room.chat_id):
+        await message.answer("Bu grup odasına yalnızca odanın bulunduğu Telegram grubundan katılabilirsin.")
+        return
+    if target_room.visibility == "private" and message.chat.type != "private":
+        await message.answer("Bu özel odaya botla özel sohbetten katılabilirsin.")
+        return
     user = await upsert_user(message.from_user)
     room, status = await join_room(parts[1].strip(), user.id)
     messages = {
