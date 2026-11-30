@@ -23,6 +23,9 @@ async def room_command(message: Message) -> None:
         await message.answer("Bu oyun için oda desteği henüz etkin değil. Desteklenenler: " + ", ".join(sorted(ROOM_RULES)))
         return
     visibility = parts[2].lower() if len(parts) > 2 else ("group" if message.chat.type in {"group", "supergroup"} else "private")
+    if visibility == "private" and message.chat.type != "private":
+        await message.answer("Özel oda oluşturmak için botla özel sohbetten /room komutunu kullan.")
+        return
     user = await upsert_user(message.from_user)
     try:
         room = await create_room(user.id, message.chat.id, game_code, visibility)
