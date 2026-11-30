@@ -4,6 +4,7 @@ import unittest
 from app.games.uno.game import make_deck, new_game, playable_indices, current_player, draw_card, pass_turn
 from app.games.taboo.game import new_game as new_taboo_game, current_card, score_card, current_speaker
 from app.games.codenames.game import new_game as new_codenames_game, reveal
+from app.games.quiz.game import new_game as new_quiz_game, current_question as current_quiz_question, answer_question, next_question
 from app.games.common.room_rules import RoomRules, get_room_rules
 from app.services.achievements import eligible_achievements
 from app.services.missions import progress_percent
@@ -74,6 +75,23 @@ class TabooTests(unittest.TestCase):
         score_card(state, "correct")
         self.assertEqual(sum(state["scores"].values()), 1)
 
+
+
+class QuizTests(unittest.TestCase):
+    def test_players_can_answer_once_and_score(self):
+        state = new_quiz_game([10, 20], owner_user_id=10, rng=random.Random(2))
+        question = current_quiz_question(state)
+        correct_index = state["questions"][0][2]
+        self.assertTrue(answer_question(state, 10, correct_index))
+        with self.assertRaises(ValueError):
+            answer_question(state, 10, correct_index)
+        self.assertEqual(state["scores"]["10"], 1)
+        self.assertEqual(question["number"], 1)
+
+    def test_next_question_advances(self):
+        state = new_quiz_game([10, 20], owner_user_id=10, rng=random.Random(2))
+        next_question(state)
+        self.assertEqual(current_quiz_question(state)["number"], 2)
 
 class CodenamesTests(unittest.TestCase):
     def test_board_has_25_unique_words_and_role_counts(self):
