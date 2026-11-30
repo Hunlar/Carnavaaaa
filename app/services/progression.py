@@ -73,7 +73,6 @@ async def get_mission_rows(db, user_id: int):
 async def claim_mission(db, user_id: int, mission_code: str) -> tuple[bool, int]:
     from app.db.models import MissionProgress
     from app.services.missions import period_key
-    from app.services.users import _unused  # intentionally not used; keeps this module DB-only
     mission = next((m for m in MISSIONS if m.code == mission_code), None)
     if mission is None:
         return False, 0
