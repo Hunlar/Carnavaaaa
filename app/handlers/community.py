@@ -5,6 +5,7 @@ import random
 from html import escape
 
 from aiogram import F, Router
+from aiogram.exceptions import TelegramBadRequest
 from aiogram.filters import Command, CommandObject
 from aiogram.types import BotCommand, Message
 from sqlalchemy import select
@@ -216,7 +217,7 @@ async def help_command(message: Message) -> None:
     help_text = "\n".join(lines)
     try:
         await message.answer_photo(START_BANNER_URL, caption=help_text, parse_mode="HTML")
-    except Exception:
+    except TelegramBadRequest:
         await message.answer(help_text, parse_mode="HTML")
 
 
