@@ -10,6 +10,7 @@ from app.services.message_cleanup import GroupBotMessageCleanup
 from app.config import get_settings
 from app.handlers import register_routers
 from app.handlers.community import bot_command_menu
+from app.i18n.languages import LANGUAGE_CHOICES
 from app.services.sessions import delete_stale_sessions, expire_stale_group_matches, expire_stale_private_duels
 from app.web import create_app
 
@@ -68,8 +69,10 @@ async def main() -> None:
         bot.session.middleware(GroupBotMessageCleanup())
         dp = Dispatcher()
         register_routers(dp)
-        await bot.set_my_commands(bot_command_menu())
-        log.info("Registered %d Telegram bot commands", len(bot_command_menu()))
+        await bot.set_my_commands(bot_command_menu("en"))
+        for language_code in LANGUAGE_CHOICES.values():
+            await bot.set_my_commands(bot_command_menu(language_code), language_code=language_code)
+        log.info("Registered localized Telegram command menus for %d languages", len(LANGUAGE_CHOICES))
 
         cleanup_task = asyncio.create_task(cleanup_loop())
         try:
