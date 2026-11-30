@@ -79,7 +79,7 @@ Puffin Game Box is a Telegram game platform with 16 classic mini-games — play 
 | ORM | SQLAlchemy 2.0 async + asyncpg |
 | Migrations | Alembic (async) |
 | Config | pydantic-settings |
-| Deployment | Docker Compose |
+| Deployment | Heroku (web + worker + release) and Docker Compose for local development |
 
 ---
 
