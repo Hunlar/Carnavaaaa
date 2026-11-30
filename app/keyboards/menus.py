@@ -153,14 +153,14 @@ def rankings_keyboard(lang: dict[str, str]) -> InlineKeyboardMarkup:
     return builder.as_markup()
 
 
-def home_menu_keyboard() -> InlineKeyboardMarkup:
+def home_menu_keyboard(lang: dict[str, str]) -> InlineKeyboardMarkup:
     """Simple first screen for users who are new to the bot."""
     builder = InlineKeyboardBuilder()
-    builder.button(text="Oyunları keşfet", callback_data="menu:games", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["games"]))
-    builder.button(text="Profilim", callback_data="menu:profile", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["profile"]))
-    builder.button(text="Liderlik tablosu", callback_data="menu:top", icon_custom_emoji_id=str(UI["leaderboard"]))
-    builder.button(text="Nasıl kullanılır?", callback_data="menu:help", icon_custom_emoji_id=str(UI["help"]))
-    builder.button(text="Destek kanalı", url="https://t.me/sancakmain", icon_custom_emoji_id=str(UI["channel"]))
-    builder.button(text="Destek grubu", url="https://t.me/ozturkordusu", icon_custom_emoji_id=str(UI["group"]))
+    builder.button(text=lang["home-games"], callback_data="menu:games", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["games"]))
+    builder.button(text=lang["home-profile"], callback_data="menu:profile", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["profile"]))
+    builder.button(text=lang["home-leaderboard"], callback_data="menu:top", icon_custom_emoji_id=str(UI["leaderboard"]))
+    builder.button(text=lang["home-help"], callback_data="menu:help", icon_custom_emoji_id=str(UI["help"]))
+    builder.button(text=lang["home-channel"], url="https://t.me/sancakmain", icon_custom_emoji_id=str(UI["channel"]))
+    builder.button(text=lang["home-group"], url="https://t.me/ozturkordusu", icon_custom_emoji_id=str(UI["group"]))
     builder.adjust(1, 2, 1, 2)
     return builder.as_markup()
