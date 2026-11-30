@@ -3,6 +3,9 @@ import unittest
 from app.games.uno.game import make_deck, new_game, playable_indices, current_player
 from app.games.taboo.game import new_round, current_card, score_card
 from app.games.codenames.game import new_game as new_codenames_game, reveal
+from app.games.common.room_rules import RoomRules, get_room_rules
+from app.services.achievements import eligible_achievements
+from app.services.missions import progress_percent
 
 
 class UnoTests(unittest.TestCase):
@@ -17,6 +20,27 @@ class UnoTests(unittest.TestCase):
     def test_invalid_player_count(self):
         with self.assertRaises(ValueError):
             new_game([1])
+
+
+class PlatformRulesTests(unittest.TestCase):
+    def test_capacity_rules(self):
+        rules = RoomRules(2, 4)
+        self.assertFalse(rules.can_start(1))
+        self.assertTrue(rules.can_start(2))
+        self.assertTrue(rules.can_join(3))
+        self.assertFalse(rules.can_join(4))
+
+    def test_supported_multiplayer_catalogue(self):
+        self.assertEqual(get_room_rules("uno").max_players, 10)
+        self.assertEqual(get_room_rules("taboo").min_players, 4)
+
+    def test_achievement_thresholds(self):
+        self.assertIn("first_game", eligible_achievements(played=1, wins=0, current_streak=0))
+        self.assertIn("streak_5", eligible_achievements(played=5, wins=5, current_streak=5))
+
+    def test_mission_progress_clamps(self):
+        self.assertEqual(progress_percent(9, 3), 100)
+        self.assertEqual(progress_percent(1, 4), 25)
 
 
 class TabooTests(unittest.TestCase):
