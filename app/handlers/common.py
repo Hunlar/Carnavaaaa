@@ -5,7 +5,6 @@ from importlib import import_module
 from typing import Any, Callable
 
 from aiogram import F, Router
-from aiogram.exceptions import TelegramBadRequest
 from aiogram.enums import ButtonStyle
 from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardMarkup, Message
@@ -30,7 +29,6 @@ from app.services.sessions import (
     get_user_global_rank,
 )
 from app.services.levels import level_compact, level_line
-from app.services.banner_images import telegram_safe_banner
 from app.services.users import get_display_name, get_user_setting, md_safe, update_user_settings, upsert_user
 
 router = Router()
@@ -560,13 +558,8 @@ async def _open_main_menu(
     markup = main_menu_keyboard(lang, chat_type=message.chat.type, page=page)
     if edit:
         await safe_edit(message, text, reply_markup=markup)
-    elif (safe_banner := telegram_safe_banner(str(START_BANNER))) is not None:
-        try:
-            await message.answer_photo(FSInputFile(safe_banner), caption=text, reply_markup=markup)
-        except TelegramBadRequest as exc:
-            if "IMAGE_PROCESS_FAILED" not in str(exc):
-                raise
-            await message.answer(text, reply_markup=markup)
+    elif START_BANNER.is_file():
+        await message.answer_document(FSInputFile(START_BANNER), caption=text, reply_markup=markup)
     else:
         await message.answer(text, reply_markup=markup)
     if context == "greeting":
