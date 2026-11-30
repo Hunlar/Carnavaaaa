@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
@@ -17,13 +19,18 @@ async def missions_command(message: Message) -> None:
     if not message.from_user:
         return
     user = await upsert_user(message.from_user)
+    tz_name = (user.settings or {}).get("timezone", "UTC")
+    try:
+        today = datetime.now(ZoneInfo(tz_name)).date()
+    except Exception:
+        today = datetime.now(timezone.utc).date()
     async with SessionLocal() as db:
         result = await db.execute(select(MissionProgress).where(MissionProgress.user_id == user.id))
         rows = {(r.mission_code, r.period_key): r for r in result.scalars().all()}
         lines = ["🎯 *Görevlerin*"]
         buttons = []
         for mission in MISSIONS:
-            row = rows.get((mission.code, period_key(mission.cadence)))
+            row = rows.get((mission.code, period_key(mission.cadence, today)))
             progress = row.progress if row else 0
             claimed = bool(row and row.claimed_at)
             completed = bool(row and row.completed_at)
