@@ -215,38 +215,41 @@ async def help_command(message: Message) -> None:
         for command in game.cmds:
             lines.append(f"/{command} — {lang.get(f'game-{game.open_suffix}', game.code.replace('_', ' ').title())}")
     lines += [f"/lang — {lang['help-language']}", f"/about — {lang['help-about']}"]
-    help_text = "\\n".join(lines)
+    help_text = "\n".join(lines)
     try:
         await message.answer_photo(START_BANNER_URL, caption=help_text, parse_mode="HTML")
     except TelegramBadRequest:
         await message.answer(help_text, parse_mode="HTML")
 
 
-def bot_command_menu() -> list[BotCommand]:
+def bot_command_menu(language_code: str = "en") -> list[BotCommand]:
+    lang = get_language_pack(language_code, respect_chat=False)
     commands = [
-        ("start", "Ana menüyü aç"),
-        ("baslat", "Ana menüyü aç"),
-        ("games", "Oyunları listele"),
-        ("rehber", "Komut rehberi"),
-        ("help", "Yardım"),
-        ("siir", "Şiir oluştur"),
-        ("soz", "Güzel söz"),
-        ("motivasyon", "Motivasyon mesajı"),
-        ("yapayzeka", "Yapay zekâ sohbeti"),
-        ("cagir", "Oyuna davet et"),
-        ("d", "Doğruluk sorusu"),
-        ("c", "Cesaret görevi"),
-        ("sizce", "Grup oylaması başlat"),
-        ("skorlar", "Genel skor tablosu"),
-        ("iptal", "Açık grup oyununu iptal et"),
-        ("resetskor", "Grup kurucusu: açık oyunları kapat"),
-        ("lang", "Dil seçimi"),
-        ("about", "Bot hakkında"),
+        ("start", lang["help-main-menu"]),
+        ("baslat", lang["help-main-menu"]),
+        ("games", lang["help-games-menu"]),
+        ("rehber", lang["help-guide"]),
+        ("help", lang["help-guide"]),
+        ("siir", lang["help-poem"]),
+        ("soz", lang["help-quote"]),
+        ("motivasyon", lang["help-motivation"]),
+        ("yapayzeka", lang["help-ai"]),
+        ("cagir", lang["help-invite"]),
+        ("d", lang["help-truth"]),
+        ("c", lang["help-dare"]),
+        ("sizce", lang["help-poll"]),
+        ("skorlar", lang["help-scores"]),
+        ("iptal", lang["help-cancel"]),
+        ("resetskor", lang["help-reset"]),
+        ("lang", lang["help-language"]),
+        ("grouplang", lang["group-lang-ask"]),
+        ("about", lang["help-about"]),
     ]
     seen = {name for name, _ in commands}
     for game in GAMES:
         for command in game.cmds:
             if command not in seen and len(commands) < 100:
-                commands.append((command, f"{game.code.replace('_', ' ').title()} oyununu aç"))
+                title = lang.get(f"game-{game.open_suffix}", game.code.replace("_", " ").title())
+                commands.append((command, title))
                 seen.add(command)
     return [BotCommand(command=name, description=description[:256]) for name, description in commands]
