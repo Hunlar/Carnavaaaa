@@ -5,7 +5,7 @@ from app.games.uno.game import make_deck, new_game, playable_indices, current_pl
 from app.games.taboo.game import new_game as new_taboo_game, current_card, score_card, current_speaker
 from app.games.codenames.game import new_game as new_codenames_game, reveal
 from app.games.quiz.game import new_game as new_quiz_game, current_question as current_quiz_question, answer_question, next_question
-from app.games.wordchain.game import new_game as new_wordchain_game, play_word
+from app.games.wordchain.game import new_game as new_wordchain_game, play_word, normalize_word
 from app.games.common.room_rules import RoomRules, get_room_rules
 from app.services.achievements import eligible_achievements
 from app.services.missions import progress_percent
