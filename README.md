@@ -36,6 +36,11 @@ Puffin Game Box is a Telegram game platform with 16 classic mini-games and 5 mul
 | 🎲 Random fun (coin, card, dice, number) | ✅ | | |
 | ✊ Rock Paper Scissors | ✅ | ✅ | ✅ |
 | ✊ Rock Paper Scissors Lizard Spock 🖖 | ✅ | ✅ | ✅ |
+| 🃏 UNO | | | ✅ |
+| 🤐 Taboo | | | ✅ |
+| 🕵️ Codenames | | | ✅ |
+| 🧠 Quiz | | | ✅ |
+| 🔤 Turkish Word Chain | | | ✅ |
 
 ---
 
