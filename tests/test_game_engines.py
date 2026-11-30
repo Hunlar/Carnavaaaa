@@ -44,8 +44,11 @@ class PlatformRulesTests(unittest.TestCase):
 
 
 class TabooTests(unittest.TestCase):
-    def test_round_has_a_card_and_scores_correct_guess(self):
-        state = new_round([1, 2])
+    def test_multiplayer_teams_and_speaker(self):
+        state = new_taboo_game([1, 2, 3, 4])
+        self.assertEqual(len(state["teams"]["red"]), 2)
+        self.assertEqual(len(state["teams"]["blue"]), 2)
+        self.assertIn(current_speaker(state), state["teams"]["red"])
         self.assertIsNotNone(current_card(state))
         score_card(state, "correct")
         self.assertEqual(sum(state["scores"].values()), 1)
