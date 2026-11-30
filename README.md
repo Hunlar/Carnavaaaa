@@ -162,8 +162,6 @@ app/
 
 ## Puffin additions
 
-- Support: https://t.me/sancakmain
-- Developer: https://t.me/Byatillaozturk
 - Bot: https://t.me/PuffinGameBot
 - `/party` opens the UNO, Taboo, Codenames and Quiz room menu.
 - `/about`, `/help`, `/room <game_code> [private|group]`, `/joinroom <code>`, `/leaveroom <code>`, `/kickroom <code>` (reply to a player), `/quiznext <code>`
