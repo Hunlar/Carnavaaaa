@@ -1,5 +1,4 @@
 from dataclasses import dataclass, field as dc_field
-from pathlib import Path
 from datetime import datetime, timezone
 from importlib import import_module
 from typing import Any, Callable
@@ -30,13 +29,12 @@ from app.services.sessions import (
     get_user_global_rank,
 )
 from app.services.levels import level_compact, level_line
-from app.services.banner_images import telegram_safe_banner
 from app.services.custom_emojis import tg_emoji
 from app.services.users import get_display_name, get_user_setting, md_safe, update_user_settings, upsert_user
 
 router = Router()
 
-START_BANNER = Path(__file__).resolve().parents[2] / "assets" / "start-banner.jpg"
+START_BANNER_URL = "https://yourimageshare.com/ib/feMjRamQEF.jpg"
 
 _DIFFICULTY_SORT: Callable = lambda s: {"easy": 0, "normal": 1, "hard": 2}.get(s.variant_key, 9)
 _DIGIT_SORT: Callable = lambda s: int(s.variant_key) if s.variant_key.isdigit() else 0
@@ -562,15 +560,11 @@ async def _open_main_menu(
     markup = home_menu_keyboard() if home and not is_group else main_menu_keyboard(lang, chat_type=message.chat.type, page=page)
     if edit:
         await safe_edit(message, text, reply_markup=markup, parse_mode="HTML")
-    elif (safe_banner := telegram_safe_banner(str(START_BANNER))) is not None:
-        try:
-            await message.answer_photo(FSInputFile(safe_banner), caption=text, reply_markup=markup, parse_mode="HTML")
-        except TelegramBadRequest as exc:
-            if "IMAGE_PROCESS_FAILED" not in str(exc):
-                raise
-            await message.answer(text, reply_markup=markup, parse_mode="HTML")
     else:
-        await message.answer(text, reply_markup=markup)
+        try:
+            await message.answer_photo(START_BANNER_URL, caption=text, reply_markup=markup, parse_mode="HTML")
+        except TelegramBadRequest:
+            await message.answer(text, reply_markup=markup, parse_mode="HTML")
     if context == "greeting":
         await update_user_settings(user.id, {"last_seen_at": now_iso()})
 
