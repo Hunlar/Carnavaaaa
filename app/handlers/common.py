@@ -31,6 +31,7 @@ from app.services.sessions import (
 )
 from app.services.levels import level_compact, level_line
 from app.services.banner_images import telegram_safe_banner
+from app.services.custom_emojis import tg_emoji
 from app.services.users import get_display_name, get_user_setting, md_safe, update_user_settings, upsert_user
 
 router = Router()
@@ -550,7 +551,7 @@ async def _open_main_menu(
                 info_parts.append(f"{col}{current_streak}")
         info_block = " | ".join(info_parts)
 
-    parts: list[str] = [f"*{lang['main-ttl']}*"]
+    parts: list[str] = [f"{tg_emoji('brand', '👑')} <b>{lang['main-ttl']}</b>"]
     if info_block:
         parts.append(info_block)
     if context == "greeting":
@@ -560,14 +561,14 @@ async def _open_main_menu(
     text = "\n\n".join(p for p in parts if p)
     markup = home_menu_keyboard() if home and not is_group else main_menu_keyboard(lang, chat_type=message.chat.type, page=page)
     if edit:
-        await safe_edit(message, text, reply_markup=markup)
+        await safe_edit(message, text, reply_markup=markup, parse_mode="HTML")
     elif (safe_banner := telegram_safe_banner(str(START_BANNER))) is not None:
         try:
-            await message.answer_photo(FSInputFile(safe_banner), caption=text, reply_markup=markup)
+            await message.answer_photo(FSInputFile(safe_banner), caption=text, reply_markup=markup, parse_mode="HTML")
         except TelegramBadRequest as exc:
             if "IMAGE_PROCESS_FAILED" not in str(exc):
                 raise
-            await message.answer(text, reply_markup=markup)
+            await message.answer(text, reply_markup=markup, parse_mode="HTML")
     else:
         await message.answer(text, reply_markup=markup)
     if context == "greeting":
@@ -608,8 +609,15 @@ async def callback_menu_home(callback: CallbackQuery) -> None:
         return
     user = await upsert_user(callback.from_user)
     lang = get_language_pack(user.language_code)
-    text = "🐧 *Puffin Game Box*\n\nHoş geldin! Ne yapmak istersin?\n\n🎮 Oyun seçmek için Oyunları keşfet\n👤 İstatistiklerin için Profilim\n🏆 Diğer oyuncularla yarışmak için Liderlik tablosu\nℹ️ Takıldığında Nasıl kullanılır? bölümüne dokun."
-    await safe_edit(callback.message, text, reply_markup=home_menu_keyboard())
+    text = (
+        f"{tg_emoji('brand', '👑')} <b>Puffin Game Box</b>\n\n"
+        f"Hoş geldin! Ne yapmak istersin?\n\n"
+        f"{tg_emoji('games', '🎮')} Oyun seçmek için Oyunları keşfet\n"
+        f"{tg_emoji('profile', '👤')} İstatistiklerin için Profilim\n"
+        f"{tg_emoji('leaderboard', '🏆')} Diğer oyuncularla yarışmak için Liderlik tablosu\n"
+        f"{tg_emoji('help', 'ℹ️')} Takıldığında Nasıl kullanılır? bölümüne dokun."
+    )
+    await safe_edit(callback.message, text, reply_markup=home_menu_keyboard(), parse_mode="HTML")
     await callback.answer()
 
 
