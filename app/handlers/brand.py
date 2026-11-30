@@ -40,3 +40,9 @@ async def help_command(message: Message) -> None:
         "/about — Destek ve geliştirici bilgileri",
         reply_markup=ABOUT_KEYBOARD,
     )
+
+
+@router.message(Command("myid"))
+async def my_id_command(message: Message) -> None:
+    if message.from_user:
+        await message.answer(f"Telegram kullanıcı ID'n: `{message.from_user.id}`")
