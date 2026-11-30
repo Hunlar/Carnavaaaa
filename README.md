@@ -173,4 +173,4 @@ app/
 - Ordinary bot messages in groups without inline keyboards are removed after 10 seconds. Game controls and user messages are preserved.
 - New room/progression schema is applied by Alembic revision `d9e2f4a6b810`.
 
-Heroku process types are defined in `Procfile`: a lightweight web health dyno, a Telegram polling worker, and a release migration. Set `BOT_TOKEN`, `BOT_USERNAME=PuffinGameBot`, `DATABASE_URL`, `ADMIN_IDS`, and optionally `REDIS_URL`.
+Heroku process types are defined in `Procfile`: a lightweight web health dyno, a Telegram polling worker, and a release migration. Set `BOT_TOKEN`, `BOT_USERNAME=PuffinGameBot`, `DATABASE_URL`, `ADMIN_IDS`, and optionally `REDIS_URL`. Set `DATABASE_SSL=true` if your managed PostgreSQL provider requires TLS (including typical hosted Postgres services).
