@@ -4,6 +4,7 @@ from app.handlers.uno import router as uno_router
 from app.handlers.codenames import router as codenames_router
 from app.handlers.taboo import router as taboo_router
 from app.handlers.quiz import router as quiz_router
+from app.handlers.wordchain import router as wordchain_router
 from app.handlers.progression import router as progression_router
 from app.handlers.admin import router as admin_router
 from app.handlers.brand import router as brand_router
@@ -39,6 +40,7 @@ def register_routers(dispatcher: Dispatcher) -> None:
     dispatcher.include_router(codenames_router)
     dispatcher.include_router(taboo_router)
     dispatcher.include_router(quiz_router)
+    dispatcher.include_router(wordchain_router)
     dispatcher.include_router(progression_router)
     dispatcher.include_router(admin_router)
     dispatcher.include_router(common_router)
