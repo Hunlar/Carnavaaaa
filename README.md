@@ -1,16 +1,20 @@
-# OldGamez Bot
+# Puffin Game Box
 
-A Telegram bot with 16 classic mini-games — play solo against the bot, challenge a friend via invite link, or start a match right in a group chat.
+Puffin Game Box is a Telegram game platform with 16 classic mini-games — play solo against the bot, challenge a friend via invite link, or start a match right in a group chat.
 
 > Originally built as 9 separate PHP bots (2025): [[PHP repo](https://github.com/JuliaSivridi/php_pikkupelit_bot)]
 > Consolidated into this project in 2026 using Claude as a coding agent.
 
-[![Bot](https://img.shields.io/badge/@oldgamez__bot-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/oldgamez_bot)
+[![Bot](https://img.shields.io/badge/@PuffinGameBot-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/oldgamez_bot)
 
 ![Python](https://img.shields.io/badge/Python_3.12-3670A0?style=for-the-badge&logo=python&logoColor=ffdd54)
 ![aiogram](https://img.shields.io/badge/aiogram_3.x-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white)
 ![Postgres](https://img.shields.io/badge/PostgreSQL_16-%23316192?style=for-the-badge&logo=postgresql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-%230db7ed?style=for-the-badge&logo=docker&logoColor=white)
+
+**Support:** [@sancakmain](https://t.me/sancakmain)  
+**Developer:** [@Byatillaozturk](https://t.me/Byatillaozturk)  
+**Bot:** [@PuffinGameBot](https://t.me/PuffinGameBot)
 
 ---
 
