@@ -157,5 +157,7 @@ def home_menu_keyboard() -> InlineKeyboardMarkup:
     builder.button(text="👤 Profilim", callback_data="menu:profile", style=ButtonStyle.SUCCESS)
     builder.button(text="🏆 Liderlik tablosu", callback_data="menu:top")
     builder.button(text="ℹ️ Nasıl kullanılır?", callback_data="menu:help")
-    builder.adjust(1, 2, 1)
+    builder.button(text="📢 Destek kanalı", url="https://t.me/sancakmain")
+    builder.button(text="👥 Destek grubu", url="https://t.me/ozturkordusu")
+    builder.adjust(1, 2, 1, 2)
     return builder.as_markup()
