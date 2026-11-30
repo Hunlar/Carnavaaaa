@@ -35,7 +35,7 @@ async def admin_command(message: Message) -> None:
         sessions = await db.scalar(select(func.count(GameSession.id)).where(GameSession.status == SessionStatus.active)) or 0
         rooms = await db.scalar(select(func.count(GameRoom.id)).where(GameRoom.status == RoomStatus.active)) or 0
     await message.answer(
-        "🛠 <b>Puffin yönetim paneli</b>\n"
+        "🛠 *Puffin yönetim paneli*\n"
         f"👥 Kullanıcı: {users}\n🎮 Aktif oyun oturumu: {sessions}\n🏠 Aktif oda: {rooms}\n\n"
         "/broadcast mesaj — tüm kullanıcılara duyuru"
     )
