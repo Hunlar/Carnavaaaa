@@ -358,7 +358,15 @@
     "tabu-instruction": "Explain the target without using the words above. The group taps Correct or Pass.",
     "tabu-group-only": "Taboo is designed for group chats. Open it in a group.",
     "tabu-expired": "This game is no longer active.",
-    "tabu-saved": "Saved."
+    "tabu-saved": "Saved.",
+    "tabu-explain": "🙋 I will explain",
+    "tabu-waiting": "⏳ Waiting for the explainer…",
+    "tabu-choose-explainer": "Choose an explainer for this card.",
+    "tabu-private-instruction": "Explain the word without saying any forbidden word. Then mark Correct or Pass here.",
+    "tabu-start-private": "Start the bot in a private chat first, then try again.",
+    "tabu-card-sent": "Card sent privately.",
+    "tabu-not-explainer": "Only the selected explainer can score this card.",
+    "tabu-round-saved": "Round recorded. Return to the group."
   },
   "fi": {
     "3": "3️⃣",
@@ -720,7 +728,15 @@
     "tabu-instruction": "Selitä sana käyttämättä yllä olevia sanoja. Ryhmä valitsee Oikein tai Ohita.",
     "tabu-group-only": "Tabu on tarkoitettu ryhmäkeskusteluihin.",
     "tabu-expired": "Peli ei ole enää aktiivinen.",
-    "tabu-saved": "Tallennettu."
+    "tabu-saved": "Tallennettu.",
+    "tabu-explain": "🙋 Minä selitän",
+    "tabu-waiting": "⏳ Odotetaan selittäjää…",
+    "tabu-choose-explainer": "Valitkaa tälle kortille selittäjä.",
+    "tabu-private-instruction": "Selitä sana käyttämättä kiellettyjä sanoja. Valitse sitten Oikein tai Ohita.",
+    "tabu-start-private": "Avaa ensin botti yksityisviestissä ja yritä uudelleen.",
+    "tabu-card-sent": "Kortti lähetettiin yksityisesti.",
+    "tabu-not-explainer": "Vain valittu selittäjä voi merkitä tämän kortin.",
+    "tabu-round-saved": "Vuoro tallennettu. Palaa ryhmään."
   },
   "ru": {
     "3": "3️⃣",
@@ -1078,7 +1094,15 @@
     "tabu-instruction": "Объясните слово, не используя слова выше. Группа нажимает «Верно» или «Пас».",
     "tabu-group-only": "Табу предназначена для групповых чатов.",
     "tabu-expired": "Игра больше не активна.",
-    "tabu-saved": "Сохранено."
+    "tabu-saved": "Сохранено.",
+    "tabu-explain": "🙋 Я объясню",
+    "tabu-waiting": "⏳ Ожидаем объясняющего…",
+    "tabu-choose-explainer": "Выберите объясняющего для этой карточки.",
+    "tabu-private-instruction": "Объясните слово, не используя запрещённые слова. Затем нажмите «Верно» или «Пас».",
+    "tabu-start-private": "Сначала запустите бота в личном чате, затем попробуйте снова.",
+    "tabu-card-sent": "Карточка отправлена в личные сообщения.",
+    "tabu-not-explainer": "Только выбранный объясняющий может отметить эту карточку.",
+    "tabu-round-saved": "Раунд сохранён. Вернитесь в группу."
   },
   "tr": {
     "3": "3️⃣",
@@ -1277,6 +1301,14 @@
     "tabu-instruction": "Yukarıdaki kelimeleri kullanmadan hedefi anlatın. Grup Doğru veya Pas düğmesine bassın.",
     "tabu-group-only": "Tabu grup sohbetlerinde oynanmak üzere tasarlandı. Bir grupta açın.",
     "tabu-expired": "Bu oyun artık aktif değil.",
-    "tabu-saved": "Kaydedildi."
+    "tabu-saved": "Kaydedildi.",
+    "tabu-explain": "🙋 Ben anlatacağım",
+    "tabu-waiting": "⏳ Anlatıcı bekleniyor…",
+    "tabu-choose-explainer": "Bu kart için anlatıcı seçin.",
+    "tabu-private-instruction": "Yasaklı kelimeleri kullanmadan anlatın. Ardından burada Doğru veya Pas'a basın.",
+    "tabu-start-private": "Önce botu özel sohbetten başlatın, sonra tekrar deneyin.",
+    "tabu-card-sent": "Kart özelden gönderildi.",
+    "tabu-not-explainer": "Bu kartı yalnızca seçilen anlatıcı puanlayabilir.",
+    "tabu-round-saved": "Tur kaydedildi. Gruba geri dönün."
   }
 }
