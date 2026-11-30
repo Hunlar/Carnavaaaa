@@ -30,9 +30,16 @@ async def load_pack_emoji_ids(bot: Bot) -> dict[str, str | None]:
             sticker_set = await bot.get_sticker_set(name=pack)
             emoji_id = next(
                 (sticker.custom_emoji_id for sticker in sticker_set.stickers
-                 if getattr(sticker, "custom_emoji_id", None)),
+                 if getattr(sticker, "custom_emoji_id", None)
+                 and (getattr(sticker, "is_animated", False) or getattr(sticker, "is_video", False))),
                 None,
             )
+            if emoji_id is None:
+                emoji_id = next(
+                    (sticker.custom_emoji_id for sticker in sticker_set.stickers
+                     if getattr(sticker, "custom_emoji_id", None)),
+                    None,
+                )
             _cache[pack] = emoji_id
             if emoji_id is None:
                 log.warning("No custom emoji IDs found in pack %s", pack)
