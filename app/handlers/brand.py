@@ -8,6 +8,7 @@ from aiogram.types import CallbackQuery, FSInputFile, InlineKeyboardButton, Inli
 from app.services.banner_images import telegram_safe_banner
 from app.keyboards.menus import home_menu_keyboard
 from app.services.custom_emojis import tg_emoji
+from app.handlers.common import START_BANNER_URL
 
 
 router = Router(name="puffin_brand")
@@ -49,14 +50,10 @@ async def help_command(message: Message) -> None:
         "/profile — Profilin ve XP durumun\n"
         "/about — Destek ve geliştirici bilgileri"
     )
-    if (safe_banner := telegram_safe_banner(str(HELP_BANNER))) is not None:
-        try:
-            await message.answer_photo(FSInputFile(safe_banner), caption=help_text, reply_markup=ABOUT_KEYBOARD, parse_mode="HTML")
-            return
-        except TelegramBadRequest as exc:
-            if "IMAGE_PROCESS_FAILED" not in str(exc):
-                raise
-    await message.answer(help_text, reply_markup=ABOUT_KEYBOARD, parse_mode="HTML")
+    try:
+        await message.answer_photo(START_BANNER_URL, caption=help_text, reply_markup=ABOUT_KEYBOARD, parse_mode="HTML")
+    except TelegramBadRequest:
+        await message.answer(help_text, reply_markup=ABOUT_KEYBOARD, parse_mode="HTML")
 
 
 @router.callback_query(F.data == "menu:help")
