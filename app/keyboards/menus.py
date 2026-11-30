@@ -49,7 +49,7 @@ def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> I
         if page == 1:
             builder.button(text=f"{ds}  |  {s} ➡", callback_data="menu:page:2", style=ButtonStyle.PRIMARY)
         else:
-            builder.button(text=f"⬅ {ds}  |  {s}", callback_data="menu:page:1", style=ButtonStyle.PRIMARY)
+            builder.button(text=f"← {ds}  |  {s}", callback_data="menu:page:1", style=ButtonStyle.PRIMARY)
         layout.append(1)
 
         page_games = [g for g in GAMES if g.menu_page == page]
