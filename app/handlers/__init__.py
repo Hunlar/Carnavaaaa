@@ -1,5 +1,6 @@
 from aiogram import Dispatcher
 from app.handlers.rooms import router as rooms_router
+from app.handlers.progression import router as progression_router
 from app.handlers.brand import router as brand_router
 
 from app.handlers.battleship import router as battleship_router
@@ -29,6 +30,7 @@ def register_routers(dispatcher: Dispatcher) -> None:
     dispatcher.callback_query.middleware(NullGuardMiddleware())
     dispatcher.include_router(brand_router)
     dispatcher.include_router(rooms_router)
+    dispatcher.include_router(progression_router)
     dispatcher.include_router(common_router)
     dispatcher.include_router(profile_router)
     dispatcher.include_router(donate_router)
