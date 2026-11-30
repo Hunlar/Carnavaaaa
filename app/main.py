@@ -21,22 +21,31 @@ _WEEKLY = 7 * 24 * 60 * 60   # seconds
 
 async def cleanup_loop() -> None:
     log = logging.getLogger(__name__)
+    seconds_since_daily = 0
     days_since_deletion = 0
     while True:
-        await asyncio.sleep(_DAILY)
+        # Room TTL is 12 hours; check frequently so expired lobbies do not linger.
+        await asyncio.sleep(5 * 60)
+        try:
+            expired_rooms = await expire_rooms()
+            if expired_rooms:
+                log.info("Expired %d stale rooms", expired_rooms)
+        except Exception:
+            log.exception("Error during room expiry")
+
+        seconds_since_daily += 5 * 60
+        if seconds_since_daily < _DAILY:
+            continue
+        seconds_since_daily = 0
         days_since_deletion += 1
 
-        # Daily: mark stale pending sessions as expired
         try:
             await expire_stale_private_duels()
             await expire_stale_group_matches()
-            expired_rooms = await expire_rooms()
-            log.info("Expired %d stale rooms", expired_rooms)
             log.info("Daily expiry: stale pending sessions marked expired")
         except Exception:
             log.exception("Error during session expiry")
 
-        # Weekly: hard-delete expired + abandoned records
         if days_since_deletion >= 7:
             days_since_deletion = 0
             try:
@@ -44,7 +53,6 @@ async def cleanup_loop() -> None:
                 log.info("Weekly cleanup: deleted %d expired/abandoned sessions", n)
             except Exception:
                 log.exception("Error during session deletion")
-
 
 async def main() -> None:
     logging.basicConfig(
