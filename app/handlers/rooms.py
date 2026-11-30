@@ -30,7 +30,7 @@ async def room_command(message: Message) -> None:
         return
     game_code = parts[1].lower()
     if game_code not in PLAYABLE_ROOM_GAMES:
-        await message.answer("Oda sistemi şu anda UNO, Tabu, Codenames ve Quiz oyunlarını destekliyor.")
+        await message.answer("Oda sistemi şu anda UNO, Tabu, Codenames, Quiz ve Kelime Zinciri oyunlarını destekliyor.")
         return
     visibility = parts[2].lower() if len(parts) > 2 else ("group" if message.chat.type in {"group", "supergroup"} else "private")
     if visibility == "private" and message.chat.type != "private":
