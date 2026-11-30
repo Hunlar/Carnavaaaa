@@ -120,3 +120,86 @@ class UserGameStreak(Base):
     last_win_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     current_win_streak: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     best_win_streak: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+
+class RoomStatus(str, Enum):
+    lobby = "lobby"
+    active = "active"
+    finished = "finished"
+    cancelled = "cancelled"
+    expired = "expired"
+
+
+class GameRoom(Base):
+    __tablename__ = "game_rooms"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(16), unique=True, index=True)
+    game_code: Mapped[str] = mapped_column(String(50), index=True)
+    chat_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    visibility: Mapped[str] = mapped_column(String(16), default="group")
+    status: Mapped[RoomStatus] = mapped_column(SqlEnum(RoomStatus), default=RoomStatus.lobby, index=True)
+    owner_user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    state: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    players: Mapped[list[RoomPlayer]] = relationship(back_populates="room", cascade="all, delete-orphan")
+
+
+class RoomPlayer(Base):
+    __tablename__ = "room_players"
+    __table_args__ = (UniqueConstraint("room_id", "user_id", name="uq_room_player"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    room_id: Mapped[int] = mapped_column(ForeignKey("game_rooms.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    seat_no: Mapped[int] = mapped_column(Integer)
+    role: Mapped[str] = mapped_column(String(24), default="player")
+    joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    room: Mapped[GameRoom] = relationship(back_populates="players")
+
+
+class Achievement(Base):
+    __tablename__ = "achievements"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(64), unique=True, index=True)
+    title: Mapped[str] = mapped_column(String(120))
+    description: Mapped[str] = mapped_column(Text)
+    xp_reward: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class UserAchievement(Base):
+    __tablename__ = "user_achievements"
+    __table_args__ = (UniqueConstraint("user_id", "achievement_id", name="uq_user_achievement"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    achievement_id: Mapped[int] = mapped_column(ForeignKey("achievements.id"), index=True)
+    unlocked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+
+
+class MissionProgress(Base):
+    __tablename__ = "mission_progress"
+    __table_args__ = (UniqueConstraint("user_id", "mission_code", "period_key", name="uq_user_mission_period"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    mission_code: Mapped[str] = mapped_column(String(64), index=True)
+    period_key: Mapped[str] = mapped_column(String(16))
+    progress: Mapped[int] = mapped_column(Integer, default=0)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    claimed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class GameEvent(Base):
+    __tablename__ = "game_events"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    room_id: Mapped[int | None] = mapped_column(ForeignKey("game_rooms.id"), nullable=True, index=True)
+    session_id: Mapped[int | None] = mapped_column(ForeignKey("game_sessions.id"), nullable=True, index=True)
+    actor_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
+    event_type: Mapped[str] = mapped_column(String(64), index=True)
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
