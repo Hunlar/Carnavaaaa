@@ -3,7 +3,7 @@ from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
-from app.services.rooms import create_room, get_room, get_room_by_id, join_room, leave_room, start_room
+from app.services.rooms import create_room, get_room, get_room_by_id, join_room, kick_room_player, leave_room, start_room
 from app.games.uno.game import new_game as new_uno_game
 from app.handlers.uno import launch_uno_room
 from app.games.codenames.game import new_game as new_codenames_game
@@ -192,3 +192,28 @@ async def party_menu_callback(callback: CallbackQuery) -> None:
     keyboard = InlineKeyboardMarkup(inline_keyboard=choices)
     await callback.message.edit_text("🐧 *Puffin Parti Oyunları*\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
     await callback.answer()
+
+
+@router.message(Command("kickroom"))
+async def kick_room_command(message: Message) -> None:
+    if not message.from_user or not message.reply_to_message or not message.reply_to_message.from_user:
+        await message.answer("Bir oyuncunun mesajına yanıt vererek kullan: /kickroom ODA_KODU")
+        return
+    parts = (message.text or "").split(maxsplit=1)
+    if len(parts) != 2:
+        await message.answer("Kullanım: bir oyuncuya yanıtla ve /kickroom ODA_KODU yaz.")
+        return
+    room = await get_room(parts[1].strip())
+    if room is None:
+        await message.answer("Oda bulunamadı.")
+        return
+    owner = await upsert_user(message.from_user)
+    target = await upsert_user(message.reply_to_message.from_user)
+    _, status = await kick_room_player(room.id, owner.id, target.id)
+    labels = {
+        "not_found": "Oda bulunamadı.", "not_owner": "Yalnızca oda sahibi oyuncu çıkarabilir.",
+        "already_started": "Oyun başladıktan sonra oyuncu çıkarılamaz.",
+        "cannot_kick_owner": "Oda sahibi kendisini çıkaramaz.",
+        "not_member": "Bu oyuncu odada değil.", "kicked": "Oyuncu odadan çıkarıldı.",
+    }
+    await message.answer(labels.get(status, status))
