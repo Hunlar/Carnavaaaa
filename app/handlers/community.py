@@ -191,30 +191,31 @@ async def ai_command(message: Message, command: CommandObject) -> None:
 
 @router.message(Command("help"))
 async def help_command(message: Message) -> None:
+    lang = _lang(message)
     lines = [
-        "🐧 <b>Puffin Game Box — Komut Rehberi</b>",
-        "/start — Ana menü",
-        "/games — Oyun menüsü",
-        "/rehber — Bu rehber",
-        "/siir — Şiir",
-        "/soz — Güzel söz",
-        "/motivasyon — Motivasyon mesajı",
-        "/yapayzeka — Yapay zekâ (API daha sonra bağlanacak)",
-        "/cagir — Oyuna davet (bir mesaja yanıt vererek kullan)",
-        "/d — Doğruluk sorusu",
-        "/c — Cesaret görevi",
-        "/sizce Soru? — Grup oylaması",
-        "/skorlar — Genel skor tablosu",
-        "/iptal — Bu gruptaki açık oyunu iptal et",
-        "/resetskor — Kurucu: bu gruptaki açık oyunları kapat",
+        f"<b>🐧 {lang['help-title']}</b>",
+        f"/start — {lang['help-main-menu']}",
+        f"/games — {lang['help-games-menu']}",
+        f"/rehber — {lang['help-guide']}",
+        f"/siir — {lang['help-poem']}",
+        f"/soz — {lang['help-quote']}",
+        f"/motivasyon — {lang['help-motivation']}",
+        f"/yapayzeka — {lang['help-ai']}",
+        f"/cagir — {lang['help-invite']}",
+        f"/d — {lang['help-truth']}",
+        f"/c — {lang['help-dare']}",
+        f"/sizce Soru? — {lang['help-poll']}",
+        f"/skorlar — {lang['help-scores']}",
+        f"/iptal — {lang['help-cancel']}",
+        f"/resetskor — {lang['help-reset']}",
         "",
-        "<b>Oyun komutları</b>",
+        f"<b>{lang['help-game-commands']}</b>",
     ]
     for game in GAMES:
         for command in game.cmds:
-            lines.append(f"/{command} — {game.code.replace('_', ' ').title()}")
-    lines += ["/lang — Dil seçimi", "/about — Bot hakkında"]
-    help_text = "\n".join(lines)
+            lines.append(f"/{command} — {lang.get(f'game-{game.open_suffix}', game.code.replace('_', ' ').title())}")
+    lines += [f"/lang — {lang['help-language']}", f"/about — {lang['help-about']}"]
+    help_text = "\\n".join(lines)
     try:
         await message.answer_photo(START_BANNER_URL, caption=help_text, parse_mode="HTML")
     except TelegramBadRequest:
