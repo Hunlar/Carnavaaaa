@@ -574,6 +574,13 @@ async def record_game_result(
                 )
 
         await record_result_progress(session, user_id, result)
+        if user_obj is not None:
+            await session.refresh(user_obj, attribute_names=["xp"])
+            achievement_xp = max(0, (user_obj.xp or 0) - new_xp)
+            xp_gain += achievement_xp
+            final_level = get_level(user_obj.xp or 0)
+            if final_level.number > get_level(old_xp).number:
+                level_up_def = final_level
         await session.commit()
 
     return XPGain(xp=xp_gain, level_up=level_up_def)
