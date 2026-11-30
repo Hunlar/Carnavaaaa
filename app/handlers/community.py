@@ -193,7 +193,7 @@ async def ai_command(message: Message, command: CommandObject) -> None:
 async def help_command(message: Message) -> None:
     lang = _lang(message)
     lines = [
-        f"<b>🐧 {lang['help-title']}</b>",
+        f"<b>{lang['help-title']}</b>",
         f"/start — {lang['help-main-menu']}",
         f"/games — {lang['help-games-menu']}",
         f"/rehber — {lang['help-guide']}",
