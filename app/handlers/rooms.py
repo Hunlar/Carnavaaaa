@@ -85,6 +85,9 @@ async def room_start_callback(callback: CallbackQuery) -> None:
         elif room.game_code == "codenames":
             state = new_codenames_game()
             await launch_codenames(callback.bot, room, state, callback.message.message_id)
+        elif room.game_code == "taboo":
+            state = new_taboo_game([player.user_id for player in room.players])
+            await launch_taboo(callback.bot, room, state, callback.message.message_id)
     messages = {
         "not_found": "Oda bulunamadı.", "not_owner": "Yalnızca oda sahibi başlatabilir.",
         "not_open": "Oda başlatılamıyor.", "not_enough_players": "Bu oyun için yeterli oyuncu yok.",
