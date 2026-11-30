@@ -48,7 +48,7 @@ async def _send_turn(bot, room_id: int, state: dict) -> None:
     try:
         await bot.send_message(
             telegram_id,
-            "🎴 <b>UNO sırası sende!</b> Kartlarından birini seç veya kart çek.",
+            "🎴 *UNO sırası sende!* Kartlarından birini seç veya kart çek.",
             reply_markup=_hand_keyboard(room_id, state, player_id),
         )
     except Exception:
@@ -63,7 +63,7 @@ async def _publish(bot, room, state: dict, note: str = "") -> None:
     top = state["discard_pile"][-1]
     turn_no = state["turn"] + 1
     text = (
-        "🐧 <b>PUFFIN UNO</b>\n"
+        "🐧 *PUFFIN UNO*\n"
         f"Üst kart: {_card_label(top)}\n"
         f"Seçili renk: {_COLOR[state['chosen_color']]}\n"
         f"Sıra: Oyuncu {turn_no}\n"
