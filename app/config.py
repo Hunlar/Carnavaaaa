@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     bot_username: str | None = Field(default=None, alias="BOT_USERNAME")
     database_url: str = Field(alias="DATABASE_URL")
     redis_url: str | None = Field(default=None, alias="REDIS_URL")
+    admin_ids: str = Field(default="", alias="ADMIN_IDS")
     bot_storage_path: Path = Field(default=Path("./data"), alias="BOT_STORAGE_PATH")
     healthcheck_host: str = Field(default="0.0.0.0", alias="HEALTHCHECK_HOST")
     healthcheck_port: int = Field(default=8080, alias="PORT")
