@@ -10,7 +10,7 @@ from app.games.codenames.game import new_game as new_codenames_game
 from app.handlers.codenames import launch_codenames
 from app.games.taboo.game import new_game as new_taboo_game
 from app.handlers.taboo import launch_taboo
-from app.games.common.room_rules import ROOM_RULES
+from app.games.common.room_rules import PLAYABLE_ROOM_GAMES, ROOM_RULES
 from app.services.users import upsert_user
 
 router = Router(name="rooms")
@@ -25,8 +25,8 @@ async def room_command(message: Message) -> None:
         await message.answer("Kullanım: /room <oyun_kodu> [private|group]\nÖrnek: /room uno group")
         return
     game_code = parts[1].lower()
-    if game_code not in ROOM_RULES:
-        await message.answer("Bu oyun için oda desteği henüz etkin değil. Desteklenenler: " + ", ".join(sorted(ROOM_RULES)))
+    if game_code not in PLAYABLE_ROOM_GAMES:
+        await message.answer("Oda sistemi şu anda UNO, Tabu ve Codenames oyunlarını destekliyor.")
         return
     visibility = parts[2].lower() if len(parts) > 2 else ("group" if message.chat.type in {"group", "supergroup"} else "private")
     if visibility == "private" and message.chat.type != "private":
