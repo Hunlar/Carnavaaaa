@@ -183,6 +183,10 @@ async def uno_draw(callback: CallbackQuery) -> None:
     except ValueError as exc:
         await callback.answer(str(exc), show_alert=True)
         return
+    if not card:
+        pass_turn(state, user.id)
+        await _persist_and_advance(callback, room_id, state, "Çekme destesi tükendi; sıra diğer oyuncuya geçti.")
+        return
     await update_room_state(room_id, state)
     await _publish(callback.bot, room, state, "Kart çekildi. Oynayabilir veya pas geçebilirsin.")
     await callback.message.edit_text(
