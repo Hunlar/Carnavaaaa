@@ -3,7 +3,7 @@ from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
-from app.services.rooms import create_room, get_room, join_room, start_room
+from app.services.rooms import create_room, get_room, join_room, leave_room, start_room
 from app.services.users import upsert_user
 
 router = Router(name="rooms")
@@ -64,3 +64,41 @@ async def room_start_callback(callback: CallbackQuery) -> None:
         "started": "Oda başlatıldı.",
     }
     await callback.answer(messages.get(status, status), show_alert=status != "started")
+
+
+@router.message(Command("joinroom"))
+async def join_room_command(message: Message) -> None:
+    if not message.from_user:
+        return
+    parts = (message.text or "").split(maxsplit=1)
+    if len(parts) != 2:
+        await message.answer("Kullanım: /joinroom ODA_KODU")
+        return
+    user = await upsert_user(message.from_user)
+    room, status = await join_room(parts[1].strip(), user.id)
+    messages = {
+        "not_found": "Oda bulunamadı.", "not_open": "Oda artık katılıma açık değil.",
+        "expired": "Odanın süresi dolmuş.", "already_joined": "Zaten bu odadasın.",
+        "full": "Oda dolu.", "joined": "Odaya başarıyla katıldın.",
+    }
+    await message.answer(messages.get(status, status))
+
+
+@router.message(Command("leaveroom"))
+async def leave_room_command(message: Message) -> None:
+    if not message.from_user:
+        return
+    parts = (message.text or "").split(maxsplit=1)
+    if len(parts) != 2:
+        await message.answer("Kullanım: /leaveroom ODA_KODU")
+        return
+    room = await get_room(parts[1].strip())
+    if room is None:
+        await message.answer("Oda bulunamadı.")
+        return
+    user = await upsert_user(message.from_user)
+    _, status = await leave_room(room.id, user.id)
+    labels = {"left": "Odadan ayrıldın.", "not_member": "Bu odanın oyuncusu değilsin.",
+              "already_started": "Oyun başladıktan sonra odadan ayrılamazsın.",
+              "not_found": "Oda bulunamadı."}
+    await message.answer(labels.get(status, status))
