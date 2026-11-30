@@ -113,3 +113,10 @@ def draw_card(state: dict[str, Any], player_id: int) -> dict[str, Any]:
     cards = _draw_cards(state, player_id, 1)
     state["drawn_this_turn"] = True
     return cards[0] if cards else {}
+
+
+def pass_turn(state: dict[str, Any], player_id: int) -> dict[str, Any]:
+    if state["status"] != "active" or current_player(state) != player_id or not state["drawn_this_turn"]:
+        raise ValueError("You can pass only after drawing")
+    _advance(state)
+    return state
