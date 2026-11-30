@@ -14,4 +14,9 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: python -m compileall -q app migrations
+      - name: Import bot routers
+        env:
+          BOT_TOKEN: "123456:TEST_TOKEN"
+          DATABASE_URL: "sqlite+aiosqlite:///:memory:"
+        run: python -c "import app.handlers"
       - run: python -m unittest discover -s tests -v
