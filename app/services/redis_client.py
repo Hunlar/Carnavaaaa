@@ -33,9 +33,17 @@ async def room_lock(room_code: str, timeout: int = 15):
         yield True
         return
     lock = client.lock(f"puffin:room:{room_code}", timeout=timeout, blocking_timeout=3)
-    acquired = await lock.acquire()
+    try:
+        acquired = await lock.acquire()
+    except Exception:
+        # Redis is an optimization; PostgreSQL row locks remain authoritative.
+        yield True
+        return
     try:
         yield acquired
     finally:
         if acquired:
-            await lock.release()
+            try:
+                await lock.release()
+            except Exception:
+                pass
