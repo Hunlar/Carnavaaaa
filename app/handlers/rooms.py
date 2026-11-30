@@ -32,8 +32,8 @@ async def room_command(message: Message) -> None:
     if visibility == "private" and message.chat.type != "private":
         await message.answer("Özel oda oluşturmak için botla özel sohbetten /room komutunu kullan.")
         return
-    if visibility == "private" and game_code != "uno":
-        await message.answer("Tabu ve Codenames ortak oyun tahtası gerektirir; bu oyunları grupta başlat. Özel sohbette UNO oynayabilirsin.")
+    if game_code in {"taboo", "codenames"} and message.chat.type not in {"group", "supergroup"}:
+        await message.answer("Tabu ve Codenames ortak oyun tahtası gerektirir; bu oyunları Telegram grubunda başlat. Özel sohbette UNO oynayabilirsin.")
         return
     user = await upsert_user(message.from_user)
     try:
