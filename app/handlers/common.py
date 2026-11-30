@@ -14,7 +14,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 from app.handlers.duels import handle_private_duel_start
 from app.handlers.utils import safe_edit
 from app.i18n.translator import LanguagePack, get_language_pack, pick
-from app.keyboards.menus import game_menu_keyboard, main_menu_keyboard
+from app.keyboards.menus import game_menu_keyboard, main_menu_keyboard, home_menu_keyboard
 from app.services.sessions import (
     format_game_stats_text,
     format_leaderboard_text,
@@ -524,6 +524,7 @@ async def _open_main_menu(
     streak: bool = False,
     edit: bool = False,
     context: str | None = None,
+    home: bool = False,
 ) -> None:
     """Show (or edit to) the main game menu.
 
@@ -557,7 +558,7 @@ async def _open_main_menu(
     elif context == "nudge":
         parts.append(pick(lang, "play-nudge"))
     text = "\n\n".join(p for p in parts if p)
-    markup = main_menu_keyboard(lang, chat_type=message.chat.type, page=page)
+    markup = home_menu_keyboard() if home and not is_group else main_menu_keyboard(lang, chat_type=message.chat.type, page=page)
     if edit:
         await safe_edit(message, text, reply_markup=markup)
     elif (safe_banner := telegram_safe_banner(str(START_BANNER))) is not None:
@@ -589,7 +590,7 @@ async def cmd_start(message: Message) -> None:
             reply_markup=main_menu_keyboard(lang, chat_type=message.chat.type))
         return
 
-    await _open_main_menu(message, user, lang, context="greeting", streak=True)
+    await _open_main_menu(message, user, lang, context="greeting", streak=True, home=True)
 
 
 @router.message(Command("games"))
@@ -599,6 +600,17 @@ async def cmd_games_command(message: Message) -> None:
     user = await upsert_user(message.from_user)
     lang = get_language_pack(user.language_code)
     await _open_main_menu(message, user, lang, context="greeting", streak=True)
+
+
+@router.callback_query(F.data == "menu:home")
+async def callback_menu_home(callback: CallbackQuery) -> None:
+    if callback.from_user is None or callback.message is None:
+        return
+    user = await upsert_user(callback.from_user)
+    lang = get_language_pack(user.language_code)
+    text = "🐧 *Puffin Game Box*\\n\\nHoş geldin! Ne yapmak istersin?\\n\\n🎮 Oyun seçmek için Oyunları keşfet\\n👤 İstatistiklerin için Profilim\\n🏆 Diğer oyuncularla yarışmak için Liderlik tablosu\\nℹ️ Takıldığında Nasıl kullanılır? bölümüne dokun."
+    await safe_edit(callback.message, text, reply_markup=home_menu_keyboard())
+    await callback.answer()
 
 
 @router.callback_query(F.data == "menu:games")
