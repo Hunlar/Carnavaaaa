@@ -92,8 +92,8 @@ async def codenames_clue(message: Message) -> None:
     if team != state["turn"] or state["spymasters"].get(team) != user.id:
         await message.answer("İpucunu yalnızca sıradaki takımın baş ajanı verebilir.")
         return
-    if not 0 <= count <= 9 or state.get("clue") is not None:
-        await message.answer("İpucu sayısı 0–9 olmalı ve önceki ipucu tamamlanmalı.")
+    if not 1 <= count <= 9 or state.get("clue") is not None:
+        await message.answer("İpucu sayısı 1–9 olmalı ve önceki ipucu tamamlanmalı.")
         return
     state["clue"] = {"word": parts[2][:40], "count": count}
     state["guesses_left"] = count + 1
