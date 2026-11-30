@@ -28,6 +28,8 @@ def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> I
     if chat_type in ("group", "supergroup"):
         group_games = [g for g in GAMES if g.group_row is not None]
         _add_game_rows(group_games, lambda g: g.group_row)
+        builder.button(text="🎉 Parti oyunları", callback_data="party:menu")
+        layout.append(1)
         builder.button(text=lang["menu-top"], callback_data="menu:top", style=ButtonStyle.PRIMARY)
         builder.button(text=lang["menu-donate"], callback_data="menu:donate", style=ButtonStyle.SUCCESS)
         layout.append(2)
@@ -49,6 +51,8 @@ def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> I
         builder.button(text=lang["menu-profile"], callback_data="menu:profile", style=ButtonStyle.SUCCESS)
         builder.button(text=lang["menu-feedback"], callback_data="menu:feedback", style=ButtonStyle.SUCCESS)
         layout.append(2)
+        builder.button(text="🎉 Parti oyunları", callback_data="party:menu")
+        layout.append(1)
 
     builder.adjust(*layout)
     return builder.as_markup()
