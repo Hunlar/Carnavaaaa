@@ -16,6 +16,16 @@ class Settings(BaseSettings):
     feedback_chat_id: int | None = Field(default=None, alias="FEEDBACK_CHAT_ID")
     dashboard_token: str | None = Field(default=None, alias="DASHBOARD_TOKEN")
 
+    @property
+    def sqlalchemy_database_url(self) -> str:
+        """Normalize Heroku's legacy PostgreSQL URL for the asyncpg driver."""
+        url = self.database_url
+        if url.startswith("postgres://"):
+            return url.replace("postgres://", "postgresql+asyncpg://", 1)
+        if url.startswith("postgresql://"):
+            return url.replace("postgresql://", "postgresql+asyncpg://", 1)
+        return url
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
