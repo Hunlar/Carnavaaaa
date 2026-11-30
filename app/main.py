@@ -7,6 +7,7 @@ from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode
 
 from app.services.message_cleanup import GroupBotMessageCleanup
+from app.services.rooms import expire_rooms
 from app.config import get_settings
 from app.handlers import register_routers
 from app.services.sessions import delete_stale_sessions, expire_stale_group_matches, expire_stale_private_duels
@@ -28,6 +29,8 @@ async def cleanup_loop() -> None:
         try:
             await expire_stale_private_duels()
             await expire_stale_group_matches()
+            expired_rooms = await expire_rooms()
+            log.info("Expired %d stale rooms", expired_rooms)
             log.info("Daily expiry: stale pending sessions marked expired")
         except Exception:
             log.exception("Error during session expiry")
