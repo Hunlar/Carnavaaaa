@@ -1025,5 +1025,83 @@
     "sw-wolf": "🐺",
     "sw-wolf-sel": "🟩",
     "sw-move": "🟨"
+  },
+  "tr": {
+    "main-back": "⬅️ Geri",
+    "main-ttl": "👾 Ana menü",
+    "menu-stat": "📊 İstatistikler",
+    "menu-streaks": "🔥 Seriler",
+    "menu-top": "🏆 Sıralama",
+    "top-ttl": "En iyi oyuncular",
+    "top-all-games": "Tüm oyunlar",
+    "top-empty": "Henüz oyun oynanmadı",
+    "stat-ttl": "İstatistikler",
+    "stat-streak-ttl": "Kazanma serileri",
+    "stat-sum": "Özet: ",
+    "stat-all": "\\n🕹 Oynanan oyun: ",
+    "stat-win": "\\n🏆 Galibiyet: ",
+    "stat-lose": "\\n💀 Mağlubiyet: ",
+    "stat-draw": "\\n🤝 Beraberlik: ",
+    "menu-help": "ℹ️ Yardım",
+    "help": "ℹ️ Yardım için /help komutunu kullan.",
+    "menu-lang": "🔤 Dil",
+    "lang-ask": "🔤 Bir dil seç",
+    "menu-profile": "👤 Profil",
+    "menu-rankings": "📈 Rütbe",
+    "profile-rankings-empty": "Henüz sıralama verisi yok.",
+    "menu-xp": "⚡ XP",
+    "xp-screen-ttl": "XP ve Seviyeler",
+    "xp-screen-note": "Kazandıkça XP kazanır, seviyeni yükseltirsin. XP kişisel ilerlemeni gösterir.",
+    "menu-name": "#️⃣ İsim",
+    "menu-tz": "🌍 Saat dilimi",
+    "profile-tz-region": "Bölgeni seç:",
+    "profile-tz-city": "Şehrini seç:",
+    "streak-best": "en iyi",
+    "streak-label": "Kazanma serisi",
+    "rank-label": "Sıralama",
+    "level-up": "Yeni seviye!",
+    "profile-name-ask": "Seni nasıl gösterelim:\\n*{value}*",
+    "menu-page-duel-solo": "Düello ve Tek Kişilik",
+    "menu-page-solo": "Tek kişilik",
+    "menu-donate": "⭐ Destek",
+    "donate-info": "Puffin Game Box bağımsız bir projedir. Destek olmak tamamen gönüllüdür.",
+    "menu-feedback": "✉️ Geri bildirim",
+    "feedback-prompt": "✉️ *Geri bildirim*\\n\\nHata, öneri veya yorumunu yaz.",
+    "feedback-thanks": "✅ Geri bildirimin için teşekkürler!",
+    "feedback-text-only": "Lütfen metin gönder.",
+    "feedback-group-only": "Geri bildirim yalnızca özel sohbetten gönderilebilir.",
+    "menu-mode": "🔄 Mod",
+    "chus-mode": "🔄 Oyun modunu seç",
+    "menu-cmplx": "🧐 Zorluk",
+    "chus-cmplx": "🧐 Zorluk seviyesini seç",
+    "cmplx-easy": "🥱 Kolay",
+    "cmplx-norm": "🙂 Normal",
+    "cmplx-hard": "😳 Zor",
+    "menu-size": "🔢 Boyut",
+    "chus-size": "🔢 Tahta boyutunu seç",
+    "game-draw": "😐 Berabere. 🤝 Oynadığın için teşekkürler!",
+    "game-win": "🙂 Tebrikler! 🎉 Kazandın!",
+    "game-lose": "😔 Bu kez olmadı. Tekrar dene!",
+    "hi-new": [
+      "Puffin Game Box'a hoş geldin! 🎮",
+      "Yeni oyuncu! Aramıza hoş geldin 👋"
+    ],
+    "hi-away": [
+      "Tekrar hoş geldin! Seni özledik 🎉",
+      "Uzun zaman oldu!"
+    ],
+    "hi-today": [
+      "Yine mi geldin? 🎮",
+      "Tekrar oynamaya hazır mısın? ⚡"
+    ],
+    "hi-return": [
+      "Tekrar hoş geldin! 👋",
+      "Bugün ne oynuyoruz? 🎲"
+    ],
+    "play-nudge": [
+      "Ne oynayalım? 🎮",
+      "Bir el daha? ⚡",
+      "Sıra sende 🎲"
+    ]
   }
 }
