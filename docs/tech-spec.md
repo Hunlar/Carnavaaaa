@@ -1,7 +1,7 @@
-# OldGamez — Technical Specification
+# Puffin Game Box — Technical Specification
 
 > Repository: https://github.com/JuliaSivridi/OldGamez  
-> Bot: https://t.me/oldgamez_bot
+> Bot: https://t.me/PuffinGameBot
 
 ---
 
