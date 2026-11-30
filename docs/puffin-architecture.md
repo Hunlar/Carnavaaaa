@@ -43,4 +43,4 @@ migrations as a release phase or one-off command before starting the worker.
 Procfile documents the intended process commands.
 
 ## Playable room games
-UNO, Taboo and Codenames use the persistent room engine. UNO hands and Taboo clue cards are sent by private message. Codenames sends the key only to each team's spymaster and accepts public clues through `/clue ROOM_CODE WORD COUNT`.
+UNO, Taboo, Codenames and Quiz use the persistent room engine. UNO hands and Taboo clue cards are sent by private message. Codenames sends the key only to each team's spymaster and accepts public clues through `/clue ROOM_CODE WORD COUNT`. Quiz supports one answer per player per round; the room owner can use `/quiznext ROOM_CODE` to advance when a player is inactive.
