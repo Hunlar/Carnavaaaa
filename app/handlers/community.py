@@ -219,6 +219,7 @@ async def help_command(message: Message) -> None:
 def bot_command_menu() -> list[BotCommand]:
     commands = [
         ("start", "Ana menüyü aç"),
+        ("baslat", "Ana menüyü aç"),
         ("games", "Oyunları listele"),
         ("rehber", "Komut rehberi"),
         ("help", "Yardım"),
