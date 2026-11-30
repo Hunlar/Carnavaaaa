@@ -16,7 +16,10 @@ if TYPE_CHECKING:
 
 async def safe_edit(message: Message, text: str, **kwargs) -> None:
     try:
-        await message.edit_text(text, **kwargs)
+        if message.photo:
+            await message.edit_caption(caption=text, **kwargs)
+        else:
+            await message.edit_text(text, **kwargs)
     except TelegramBadRequest as e:
         if "message is not modified" not in str(e):
             raise
