@@ -41,7 +41,7 @@ def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> I
         group_games = [g for g in GAMES if g.group_row is not None]
         _add_game_rows(group_games, lambda g: g.group_row)
         builder.button(text=lang["menu-top"], callback_data="menu:top", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["leaderboard"]))
-        builder.button(text=lang["menu-donate"], callback_data="menu:donate", style=ButtonStyle.SUCCESS)
+        builder.button(text=lang["menu-donate"], callback_data="menu:donate", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["donate"]))
         layout.append(2)
     else:
         ds = lang["menu-page-duel-solo"]
@@ -59,7 +59,7 @@ def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> I
         builder.button(text=lang["menu-donate"], callback_data="menu:donate", style=ButtonStyle.SUCCESS)
         layout.append(2)
         builder.button(text=lang["menu-profile"], callback_data="menu:profile", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["profile"]))
-        builder.button(text=lang["menu-feedback"], callback_data="menu:feedback", style=ButtonStyle.SUCCESS)
+        builder.button(text=lang["menu-feedback"], callback_data="menu:feedback", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["feedback"]))
         layout.append(2)
 
     builder.adjust(*layout)
@@ -95,7 +95,7 @@ def game_menu_keyboard(
     builder.button(text=lang["menu-top"], callback_data=f"game:top:{game_code}", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["leaderboard"]))
     layout.append(2)
     builder.button(text=lang["menu-help"], callback_data=f"game:help:{game_code}", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["help"]))
-    builder.button(text=lang["main-back"], callback_data="main:back", style=ButtonStyle.SUCCESS)
+    builder.button(text=lang["main-back"], callback_data="main:back", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["back"]))
     layout.append(2)
 
     builder.adjust(*layout)
@@ -104,15 +104,15 @@ def game_menu_keyboard(
 
 def profile_keyboard(lang: dict[str, str]) -> InlineKeyboardMarkup:
     builder = InlineKeyboardBuilder()
-    builder.button(text=lang["menu-streaks"], callback_data="profile:streaks", style=ButtonStyle.PRIMARY)
-    builder.button(text=lang["menu-stat"], callback_data="profile:stats", style=ButtonStyle.PRIMARY)
-    builder.button(text=lang["menu-rankings"], callback_data="profile:rankings", style=ButtonStyle.PRIMARY)
+    builder.button(text=lang["menu-streaks"], callback_data="profile:streaks", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["fire"]))
+    builder.button(text=lang["menu-stat"], callback_data="profile:stats", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["stats"]))
+    builder.button(text=lang["menu-rankings"], callback_data="profile:rankings", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["leaderboard"]))
 
-    builder.button(text=lang["menu-xp"], callback_data="profile:xp")
-    builder.button(text=lang["menu-name"], callback_data="profile:name")
+    builder.button(text=lang["menu-xp"], callback_data="profile:xp", icon_custom_emoji_id=str(UI["xp"]))
+    builder.button(text=lang["menu-name"], callback_data="profile:name", icon_custom_emoji_id=str(UI["name"]))
 
-    builder.button(text=lang["menu-lang"], callback_data="profile:lang")
-    builder.button(text=lang["menu-tz"], callback_data="profile:tz")
+    builder.button(text=lang["menu-lang"], callback_data="profile:lang", icon_custom_emoji_id=str(UI["language"]))
+    builder.button(text=lang["menu-tz"], callback_data="profile:tz", icon_custom_emoji_id=str(UI["timezone"]))
 
     builder.button(text=lang["main-back"], callback_data="main:back", style=ButtonStyle.SUCCESS)
     builder.adjust(3, 2, 2, 1)
