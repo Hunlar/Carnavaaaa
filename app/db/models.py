@@ -120,3 +120,13 @@ class UserGameStreak(Base):
     last_win_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     current_win_streak: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     best_win_streak: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+
+class GroupLanguage(Base):
+    """Persistent language preference for a Telegram group or supergroup."""
+    __tablename__ = "group_languages"
+
+    chat_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    language_code: Mapped[str] = mapped_column(String(10), nullable=False, default="en")
+    updated_by_user_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
