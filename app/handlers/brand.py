@@ -5,7 +5,7 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
 router = Router(name="puffin_brand")
 
 ABOUT_TEXT = (
-    "🐧 <b>Puffin Game Box</b>\n"
+    "🐧 *Puffin Game Box*\n"
     "Telegram için mini oyun platformu.\n\n"
     "🎮 Oyunları özel sohbetlerde ve gruplarda oynayabilirsin.\n"
     "⭐ Oyun oynayarak XP kazan, seviyeni yükselt ve başarımlar aç.\n\n"
@@ -27,7 +27,7 @@ async def about_command(message: Message) -> None:
 @router.message(Command("help"))
 async def help_command(message: Message) -> None:
     await message.answer(
-        "🐧 <b>Puffin Game Box Yardım</b>\n"
+        "🐧 *Puffin Game Box Yardım*\n"
         "/start — Ana menü\n"
         "/games — Oyunları listele\n"
         "/profile — Profilin ve XP durumun\n"
