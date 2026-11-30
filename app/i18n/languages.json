@@ -1,6 +1,6 @@
 {
   "en": {
-    "hi-new": ["Welcome to OldGamez! 🎮", "Hey there! Glad to have you here 👋", "A new player! Welcome aboard 🎲"],
+    "hi-new": ["Welcome to Puffin Game Box! 🎮", "Hey there! Glad to have you here 👋", "A new player! Welcome aboard 🎲"],
     "hi-away": ["You're back! We missed you 🎉", "Long time no see, {name}!", "Oh, look who's here! 👀",
       "You were gone so long! Welcome back 🎮", "Back at last! Ready to play? 🎲"],
     "hi-today": ["You're back already! Can't get enough? 😏", "Again? You're really into this 🎮",
@@ -35,8 +35,8 @@
     "anon-purchase-ok": "✅ Anonymous mode activated! Your name is now #####.",
     "menu-page-duel-solo": "Duel & Solo",
     "menu-page-solo": "Solo",
-    "menu-donate": "⭐ Support", "donate-info": "OldGamez is a hobby project. If you enjoy playing, you're welcome to buy me a coffee ☕ — this is purely a voluntary tip to the developer, not a purchase of any in-game content.",
-    "donate-ask": "Choose a donation amount:", "donate-title": "Support OldGamez", "donate-desc": "Thank you for supporting the developer! ☕", "donate-thanks": "Thank you so much! ⭐ Your support means a lot 🙏",
+    "menu-donate": "⭐ Support", "donate-info": "Puffin Game Box is a hobby project. If you enjoy playing, you're welcome to buy me a coffee ☕ — this is purely a voluntary tip to the developer, not a purchase of any in-game content.",
+    "donate-ask": "Choose a donation amount:", "donate-title": "Support Puffin Game Box", "donate-desc": "Thank you for supporting the developer! ☕", "donate-thanks": "Thank you so much! ⭐ Your support means a lot 🙏",
     "menu-feedback": "✉️ Feedback", "feedback-prompt": "✉️ *Feedback*\n\nBugs, suggestions, comments — write your message below and it will be forwarded to the developer.\n\nPress ⬅️ Back to cancel.", "feedback-thanks": "✅ Thank you for your feedback!",
     "feedback-text-only": "Please send a text message.", "feedback-group-only": "Feedback can only be sent in private chat. Open the bot directly and try again.", "feedback-notify": "📨 *Feedback* from {name} ({mention} {lang_code})",
     "menu-mode": "🔄 Mode", "chus-mode": "🔄 Select game mode",
@@ -123,7 +123,7 @@
     "sw-cell-light": "⬜", "sw-cell-dark": "🟫", "sw-sheep": "🐑", "sw-wolf": "🐺", "sw-wolf-sel": "🟩", "sw-move": "🟨"
   },
   "fi": {
-    "hi-new": ["Tervetuloa OldGameziin! 🎮", "Hei! Kiva nähdä sinut täällä 👋", "Uusi pelaaja! Tervetuloa 🎲"],
+    "hi-new": ["Tervetuloa Puffin Game Boxiin! 🎮", "Hei! Kiva nähdä sinut täällä 👋", "Uusi pelaaja! Tervetuloa 🎲"],
     "hi-away": ["Olet palannut! Olimme ikävöineet 🎉", "Pitkästä aikaa, {name}!", "Kas, kuka tulee! 👀",
       "Niin pitkään poissa — luulimme jo sinun lopettaneen 😄", "Vihdoin takaisin! Ikävöitkö pelejä? 🎮"],
     "hi-today": ["Jo taas täällä! Ei saa tarpeekseen? 😏", "Taas sinä! Eikö riittänyt? 🎮",
@@ -157,8 +157,8 @@
     "anon-invoice-desc": "Nimesi näytetään muodossa ##### kaikissa peleissä ja rankingeissa",
     "anon-purchase-ok": "✅ Anonyymitila aktivoitu! Nimesi on nyt #####.",
     "menu-page-duel-solo": "Dueli & Solo", "menu-page-solo": "Solo",
-    "menu-donate": "⭐ Tue kehittäjää", "donate-info": "OldGamez on harrastusprojekti. Jos pidät pelaamisesta, voit ostaa minulle kahvin ☕ — tämä on vapaaehtoinen tippi kehittäjälle, ei pelin sisäisen sisällön osto.",
-    "donate-ask": "Valitse lahjoitussumma:", "donate-title": "Tue OldGamez-kehittäjää", "donate-desc": "Kiitos tuestasi! ☕", "donate-thanks": "Suuri kiitos! ⭐ Tukesi merkitsee paljon 🙏",
+    "menu-donate": "⭐ Tue kehittäjää", "donate-info": "Puffin Game Box on harrastusprojekti. Jos pidät pelaamisesta, voit ostaa minulle kahvin ☕ — tämä on vapaaehtoinen tippi kehittäjälle, ei pelin sisäisen sisällön osto.",
+    "donate-ask": "Valitse lahjoitussumma:", "donate-title": "Tue Puffin Game Box-kehittäjää", "donate-desc": "Kiitos tuestasi! ☕", "donate-thanks": "Suuri kiitos! ⭐ Tukesi merkitsee paljon 🙏",
     "menu-feedback": "✉️ Palaute", "feedback-prompt": "✉️ *Palaute*\n\nVirheet, ehdotukset, kommentit — kirjoita viestisi alle, se välitetään kehittäjälle.\n\nPaina ⬅️ Takaisin peruaksesi.", "feedback-thanks": "✅ Kiitos palautteestasi!",
     "feedback-text-only": "Ole hyvä ja lähetä tekstiviesti.", "feedback-group-only": "Palautetta voi lähettää vain yksityiskeskustelussa. Avaa botti suoraan ja yritä uudelleen.", "feedback-notify": "📨 *Feedback* from {name} ({mention} {lang_code})",
     "menu-mode": "🔄 Tila", "chus-mode": "🔄 Valitse pelitila",
@@ -245,7 +245,7 @@
     "sw-cell-light": "⬜", "sw-cell-dark": "🟫", "sw-sheep": "🐑", "sw-wolf": "🐺", "sw-wolf-sel": "🟩", "sw-move": "🟨"
   },
   "ru": {
-    "hi-new": ["Добро пожаловать в OldGamez! 🎮", "Привет! Рад видеть тебя здесь 👋", "Новый игрок! Добро пожаловать 🎲"],
+    "hi-new": ["Добро пожаловать в Puffin Game Box! 🎮", "Привет! Рад видеть тебя здесь 👋", "Новый игрок! Добро пожаловать 🎲"],
     "hi-away": ["Вернулся! А мы уж заждались 🎉", "Давненько тебя не было, {name}!", "О, смотрите кто пришёл! 👀",
       "Так долго не было — думали, ушёл навсегда 😄", "Наконец-то! Соскучился по играм? 🎮"],
     "hi-today": ["Снова здесь! Затянуло? 😏", "Опять ты! Не наигрался? 🎮",
@@ -279,8 +279,8 @@
     "anon-invoice-desc": "Ваше имя будет отображаться как ##### во всех играх и рейтингах",
     "anon-purchase-ok": "✅ Анонимный режим активирован! Ваше имя теперь #####.",
     "menu-page-duel-solo": "Дуэль и соло", "menu-page-solo": "Соло",
-    "menu-donate": "⭐ Поддержать", "donate-info": "OldGamez — хобби-проект. Если тебе нравится играть, можешь угостить меня кофе ☕ — это просто добровольный донат разработчику, не покупка внутриигрового контента.",
-    "donate-ask": "Выбери сумму для доната:", "donate-title": "Поддержать OldGamez", "donate-desc": "Спасибо за поддержку разработчика! ☕", "donate-thanks": "Огромное спасибо! ⭐ Ваша поддержка очень важна 🙏",
+    "menu-donate": "⭐ Поддержать", "donate-info": "Puffin Game Box — хобби-проект. Если тебе нравится играть, можешь угостить меня кофе ☕ — это просто добровольный донат разработчику, не покупка внутриигрового контента.",
+    "donate-ask": "Выбери сумму для доната:", "donate-title": "Поддержать Puffin Game Box", "donate-desc": "Спасибо за поддержку разработчика! ☕", "donate-thanks": "Огромное спасибо! ⭐ Ваша поддержка очень важна 🙏",
     "menu-feedback": "✉️ Фидбэк", "feedback-prompt": "✉️ *Обратная связь*\n\nОшибки, замечания, предложения — напишите сообщение ниже, оно будет отправлено разработчику.\n\nНажмите ⬅️ Назад для отмены.", "feedback-thanks": "✅ Спасибо за обратную связь!",
     "feedback-text-only": "Пожалуйста, напишите текстовое сообщение.", "feedback-group-only": "Обратную связь можно отправить только в личном чате. Откройте бота напрямую и попробуйте снова.", "feedback-notify": "📨 *Feedback* from {name} ({mention} {lang_code})",
     "menu-mode": "🔄 Режим", "chus-mode": "🔄 Выбери режим игры",
