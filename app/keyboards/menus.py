@@ -32,8 +32,9 @@ def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> I
                 }
                 icon = lang.get(f"icon-{g.open_suffix}") or fallback_icons.get(g.open_suffix, "🎮")
                 name = lang.get(f"game-{g.open_suffix}") or g.code.replace("_", " ").title()
-                text = f"{icon} {name}".strip() if len(name) <= 16 else icon
-                builder.button(text=text, callback_data=cb)
+                text = name if len(name) <= 24 else name[:21] + "…"
+                game_emoji_index = next(i for i, item in enumerate(GAMES) if item.open_suffix == g.open_suffix)
+                builder.button(text=text, callback_data=cb, icon_custom_emoji_id=str(GAME_EMOJI_IDS[game_emoji_index % len(GAME_EMOJI_IDS)]))
             layout.append(len(row_games))
 
     if chat_type in ("group", "supergroup"):
