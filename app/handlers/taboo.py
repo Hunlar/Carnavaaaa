@@ -26,7 +26,7 @@ def _controls(room_id: int) -> InlineKeyboardMarkup:
 def _summary(state: dict) -> str:
     team = "🔴 Kırmızı" if state["turn"] == "red" else "🔵 Mavi"
     return (
-        "🤐 <b>PUFFIN TABU</b>\n"
+        "🤐 *PUFFIN TABU*\n"
         f"🔴 Kırmızı: {state['scores']['red']} puan\n"
         f"🔵 Mavi: {state['scores']['blue']} puan\n"
         f"Sıra: {team}\n"
@@ -47,7 +47,7 @@ async def _send_card(bot, room, state: dict) -> None:
     try:
         await bot.send_message(
             telegram_id,
-            f"🎤 <b>Anlatıcı sensin!</b>\n\n<b>{card['word']}</b>\n\nYasak kelimeler:\n{forbidden}\n\nKelimeyi takımına anlat, yasak kelimeleri kullanma.",
+            f"🎤 *Anlatıcı sensin!*\n\n*{card['word']}*\n\nYasak kelimeler:\n{forbidden}\n\nKelimeyi takımına anlat, yasak kelimeleri kullanma.",
         )
     except Exception:
         await bot.send_message(room.chat_id, "⚠️ Anlatıcı bota /start göndermeli; kart özelden iletilemedi.")
