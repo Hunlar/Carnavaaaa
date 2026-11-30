@@ -61,8 +61,22 @@ async def room_command(message: Message) -> None:
 async def room_join_callback(callback: CallbackQuery) -> None:
     if not callback.from_user:
         return
-    user = await upsert_user(callback.from_user)
     code = callback.data.rsplit(":", 1)[-1]
+    target_room = await get_room(code)
+    if target_room is None:
+        await callback.answer("Oda bulunamadı.", show_alert=True)
+        return
+    if callback.message is not None:
+        if target_room.visibility == "group" and (
+            callback.message.chat.type not in {"group", "supergroup"}
+            or callback.message.chat.id != target_room.chat_id
+        ):
+            await callback.answer("Bu gruba ait oda bağlantısını yalnızca ilgili grupta kullanabilirsin.", show_alert=True)
+            return
+        if target_room.visibility == "private" and callback.message.chat.type != "private":
+            await callback.answer("Bu özel odaya yalnızca botla özel sohbetten katılabilirsin.", show_alert=True)
+            return
+    user = await upsert_user(callback.from_user)
     room, status = await join_room(code, user.id)
     messages = {
         "not_found": "Oda bulunamadı.", "not_open": "Oda artık katılıma açık değil.",
