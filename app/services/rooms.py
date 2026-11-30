@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
-from app.db.models import GameRoom, RoomPlayer, RoomStatus, User
+from app.db.models import GameEvent, GameRoom, RoomPlayer, RoomStatus
 from app.db.session import SessionLocal
 from app.games.common.room_rules import get_room_rules
 
@@ -31,6 +31,7 @@ async def create_room(owner_user_id: int, chat_id: int, game_code: str, visibili
         db.add(room)
         await db.flush()
         db.add(RoomPlayer(room_id=room.id, user_id=owner_user_id, seat_no=1, role="owner"))
+        db.add(GameEvent(room_id=room.id, actor_user_id=owner_user_id, event_type="room_created", payload={"game_code": game_code, "visibility": visibility}))
         await db.commit()
         await db.refresh(room)
         return room
@@ -57,6 +58,7 @@ async def join_room(code: str, user_id: int) -> tuple[GameRoom | None, str]:
         if not rules.can_join(len(room.players)):
             return room, "full"
         db.add(RoomPlayer(room_id=room.id, user_id=user_id, seat_no=len(room.players) + 1, role="player"))
+        db.add(GameEvent(room_id=room.id, actor_user_id=user_id, event_type="player_joined", payload={}))
         await db.commit()
         await db.refresh(room)
         return room, "joined"
