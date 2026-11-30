@@ -1,10 +1,12 @@
 from aiogram import Router
 from aiogram.filters import Command
-from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, Message
+from pathlib import Path
+from aiogram.types import FSInputFile, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
 from app.services.custom_emojis import send_pack_emoji_message
 
 router = Router(name="puffin_brand")
+HELP_BANNER = Path(__file__).resolve().parents[2] / "assets" / "help-banner.jpg"
 
 ABOUT_TEXT = (
     "🐧 Puffin Game Box\n"
@@ -24,6 +26,8 @@ async def about_command(message: Message) -> None:
 
 @router.message(Command("help"))
 async def help_command(message: Message) -> None:
+    if HELP_BANNER.is_file():
+        await message.answer_photo(FSInputFile(HELP_BANNER))
     await send_pack_emoji_message(
         message,
         "🐧 Puffin Game Box Yardım\n"
