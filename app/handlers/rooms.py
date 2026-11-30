@@ -12,6 +12,8 @@ from app.games.taboo.game import new_game as new_taboo_game
 from app.handlers.taboo import launch_taboo
 from app.games.quiz.game import new_game as new_quiz_game
 from app.handlers.quiz import launch_quiz
+from app.games.wordchain.game import new_game as new_wordchain_game
+from app.handlers.wordchain import launch_wordchain
 from app.games.common.room_rules import PLAYABLE_ROOM_GAMES, ROOM_RULES
 from app.services.users import upsert_user
 
@@ -37,7 +39,7 @@ async def room_command(message: Message) -> None:
     if visibility == "group" and message.chat.type == "private":
         await message.answer("Grup odasını oluşturmak için /room komutunu doğrudan Telegram grubunda kullan.")
         return
-    if game_code in {"taboo", "codenames", "quiz"} and message.chat.type not in {"group", "supergroup"}:
+    if game_code in {"taboo", "codenames", "quiz", "wordchain"} and message.chat.type not in {"group", "supergroup"}:
         await message.answer("Tabu ve Codenames ortak oyun tahtası gerektirir; bu oyunları Telegram grubunda başlat. Özel sohbette UNO oynayabilirsin.")
         return
     user = await upsert_user(message.from_user)
@@ -96,7 +98,7 @@ async def room_start_callback(callback: CallbackQuery) -> None:
     if pending_room is None:
         await callback.answer("Oda bulunamadı.", show_alert=True)
         return
-    if pending_room.game_code not in {"uno", "codenames", "taboo", "quiz"}:
+    if pending_room.game_code not in {"uno", "codenames", "taboo", "quiz", "wordchain"}:
         await callback.answer("Bu oyunun Telegram oyun arayüzü henüz tamamlanmadı.", show_alert=True)
         return
     room, status = await start_room(room_id, user.id)
@@ -176,7 +178,7 @@ async def party_menu(message: Message) -> None:
         choices.extend([
             [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
             [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
-            [InlineKeyboardButton(text="🧠 Quiz", callback_data="party:create:quiz")],
+            [InlineKeyboardButton(text="🧠 Quiz", callback_data="party:create:quiz")],\n            [InlineKeyboardButton(text="🔤 Kelime Zinciri", callback_data="party:create:wordchain")],
         ])
     keyboard = InlineKeyboardMarkup(inline_keyboard=choices)
     await message.answer("🐧 *Puffin Parti Oyunları*\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
