@@ -28,10 +28,12 @@
       "value": "true"
     },
     "REDIS_URL": {
-      "description": "Optional Redis URL. Leave unset to run without Redis."
+      "description": "Optional Redis URL. Leave unset to run without Redis.",
+      "required": false
     },
     "DASHBOARD_TOKEN": {
-      "description": "Optional secret for the protected admin dashboard"
+      "description": "Optional secret for the protected admin dashboard",
+      "required": false
     }
   },
   "formation": {
