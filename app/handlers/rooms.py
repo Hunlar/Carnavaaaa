@@ -8,6 +8,8 @@ from app.games.uno.game import new_game as new_uno_game
 from app.handlers.uno import launch_uno_room
 from app.games.codenames.game import new_game as new_codenames_game
 from app.handlers.codenames import launch_codenames
+from app.games.taboo.game import new_game as new_taboo_game
+from app.handlers.taboo import launch_taboo
 from app.games.common.room_rules import ROOM_RULES
 from app.services.users import upsert_user
 
@@ -72,7 +74,7 @@ async def room_start_callback(callback: CallbackQuery) -> None:
     if pending_room is None:
         await callback.answer("Oda bulunamadı.", show_alert=True)
         return
-    if pending_room.game_code not in {"uno", "codenames"}:
+    if pending_room.game_code not in {"uno", "codenames", "taboo"}:
         await callback.answer("Bu oyunun Telegram oyun arayüzü henüz tamamlanmadı.", show_alert=True)
         return
     room, status = await start_room(room_id, user.id)
