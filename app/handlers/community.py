@@ -1,0 +1,253 @@
+"""Community commands for Puffin Game Box (AI provider is intentionally optional)."""
+from __future__ import annotations
+
+import random
+
+from aiogram import F, Router
+from aiogram.filters import Command, CommandObject
+from aiogram.types import BotCommand, Message
+from sqlalchemy import select, update
+
+from app.db.models import GameSession, SessionMode, SessionStatus, SessionPlayer, User, GameStat
+from app.db.session import SessionLocal
+from app.handlers.common import GAMES
+from app.i18n.translator import get_language_pack
+from app.services.sessions import get_global_leaderboard, format_leaderboard_text
+from app.services.users import upsert_user
+
+router = Router(name="community_commands")
+
+QUOTES = [
+    "Bazen en büyük zafer, vazgeçmemeyi seçmektir.",
+    "Küçük adımlar da seni ileri götürür.",
+    "Kendine inan; başlamanın yarısı cesarettir.",
+    "Dün dünde kaldı. Bugün yeni bir fırsat.",
+    "Güzel şeyler, sabırla büyür.",
+]
+MOTIVATION = [
+    "Bugün kendin için küçük de olsa güzel bir şey yap. 💪",
+    "Yol uzun olabilir ama her adım seni hedefine yaklaştırır. 🔥",
+    "Düşsen de kalk. Hikâyen henüz bitmedi. 🌟",
+    "Kendine verdiğin sözü tut: devam et! 🚀",
+]
+POEMS = [
+    "Bir umut düşer geceye,
+Yıldız olur sessizce.
+Yarın doğar yeniden,
+Güç bulur insan içinde.",
+    "Rüzgâr eser, yol uzar,
+Sabır kalpte iz yazar.
+Her yeni gün bir başlangıç,
+Güzel günler sana koşar.",
+    "Gecenin ardı aydınlık,
+Kalpte saklı bir sıcaklık.
+Bir adım at, yeter bugün,
+Yolunu bulur artık gönül.",
+]
+TRUTH = [
+    "Şimdiye kadar sakladığın en komik sır ne?",
+    "Grupta ilk tanışmak istediğin kişi kim?",
+    "En son kime, neden yalan söyledin?",
+    "Hayatında verdiğin en spontane karar neydi?",
+    "Kendinde değiştirmek istediğin bir özellik ne?",
+]
+DARE = [
+    "Son kullandığın emojiyi gruba gönder. 😄",
+    "Bir sonraki mesajını sadece emojilerle yaz.",
+    "Gruptan birine içten bir iltifat et. 💛",
+    "10 saniyede sevdiğin bir şarkının sözünü yaz.",
+    "Kendini üç kelimeyle anlat.",
+]
+
+
+def _lang(message: Message):
+    return get_language_pack(message.from_user.language_code if message.from_user else "tr")
+
+
+@router.message(Command("baslat", "basla"))
+async def start_alias(message: Message) -> None:
+    await message.answer("🐧 Puffin Game Box'a hoş geldin! Ana menüyü açmak için /start yaz.")
+
+
+@router.message(Command("rehber"))
+async def guide_command(message: Message) -> None:
+    await help_command(message)
+
+
+@router.message(Command("siir"))
+async def poem_command(message: Message) -> None:
+    await message.answer("✍️ " + random.choice(POEMS))
+
+
+@router.message(Command("soz"))
+async def quote_command(message: Message) -> None:
+    await message.answer("💬 " + random.choice(QUOTES))
+
+
+@router.message(Command("motivasyon"))
+async def motivation_command(message: Message) -> None:
+    await message.answer("🔥 " + random.choice(MOTIVATION))
+
+
+@router.message(Command("d"))
+async def truth_command(message: Message) -> None:
+    await message.answer("✅ **DOĞRULUK**\n" + random.choice(TRUTH), parse_mode="Markdown")
+
+
+@router.message(Command("c"))
+async def dare_command(message: Message) -> None:
+    await message.answer("🗡 **CESARET**\n" + random.choice(DARE), parse_mode="Markdown")
+
+
+@router.message(Command("sizce"))
+async def opinion_command(message: Message, command: CommandObject) -> None:
+    question = (command.args or "").strip()
+    if not question:
+        await message.answer("Kullanım: /sizce Sence en iyi oyun hangisi?")
+        return
+    await message.bot.send_poll(
+        chat_id=message.chat.id,
+        question=question[:300],
+        options=["Kesinlikle evet 👍", "Hayır 👎", "Kararsızım 🤔"],
+        is_anonymous=False,
+    )
+
+
+@router.message(Command("cagir"))
+async def invite_command(message: Message) -> None:
+    if message.reply_to_message and message.reply_to_message.from_user:
+        target = message.reply_to_message.from_user
+        mention = f'<a href="tg://user?id={target.id}">{(target.full_name or "Oyuncu")}</a>'
+        await message.answer(f"🎮 {mention}, oyuna davetlisin! /start yazıp Puffin Game Box'ı aç.", parse_mode="HTML")
+        return
+    if message.from_user:
+        mention = f'<a href="tg://user?id={message.from_user.id}">{message.from_user.full_name}</a>'
+        await message.answer(f"🎮 {mention} seni bir oyuna davet ediyor! Bir oyun seçip katıl.", parse_mode="HTML")
+    else:
+        await message.answer("Bir kullanıcı mesajına yanıt verip /cagir yaz.")
+
+
+@router.message(Command("skorlar"))
+async def scores_command(message: Message) -> None:
+    if not message.from_user:
+        return
+    user = await upsert_user(message.from_user)
+    lang = get_language_pack(user.language_code)
+    entries, viewer = await get_global_leaderboard(viewer_user_id=user.id)
+    await message.answer(format_leaderboard_text(entries, f"🏆 {lang['top-all-games']}", lang, viewer))
+
+
+@router.message(Command("iptal"))
+async def cancel_command(message: Message) -> None:
+    if message.chat.type not in ("group", "supergroup"):
+        await message.answer("ℹ️ İptal edilecek grup oyunu varsa grubun içinde /iptal kullan.")
+        return
+    async with SessionLocal() as session:
+        result = await session.execute(
+            select(GameSession).where(
+                GameSession.telegram_chat_id == message.chat.id,
+                GameSession.mode == SessionMode.group_match,
+                GameSession.status.in_((SessionStatus.pending, SessionStatus.active)),
+            )
+        )
+        matches = result.scalars().all()
+        for match in matches:
+            match.status = SessionStatus.abandoned
+        if matches:
+            await session.commit()
+    await message.answer("🛑 Aktif grup oyunları iptal edildi." if matches else "Şu anda iptal edilecek aktif grup oyunu yok.")
+
+
+@router.message(Command("resetskor"))
+async def reset_scores_command(message: Message) -> None:
+    if message.chat.type not in ("group", "supergroup") or not message.from_user:
+        await message.answer("Bu komut yalnızca grup kurucusu tarafından grupta kullanılabilir.")
+        return
+    member = await message.bot.get_chat_member(message.chat.id, message.from_user.id)
+    if member.status != "creator":
+        await message.answer("⛔ Bu komutu yalnızca grubun kurucusu kullanabilir.")
+        return
+    # Scores are stored per user across all chats; clearing them here would erase
+    # unrelated progress. We therefore only close this group's active matches.
+    async with SessionLocal() as session:
+        result = await session.execute(
+            select(GameSession).where(
+                GameSession.telegram_chat_id == message.chat.id,
+                GameSession.mode == SessionMode.group_match,
+                GameSession.status.in_((SessionStatus.pending, SessionStatus.active)),
+            )
+        )
+        matches = result.scalars().all()
+        for match in matches:
+            match.status = SessionStatus.abandoned
+        if matches:
+            await session.commit()
+    await message.answer(
+        "⚠️ Bu botta skorlar gruba değil oyuncu hesaplarına bağlı tutuluyor. "
+        "Başka gruplardaki ilerlemeyi silmemek için /resetskor yalnızca bu grubun açık oyunlarını kapattı."
+    )
+
+
+@router.message(Command("yapayzeka"))
+async def ai_command(message: Message, command: CommandObject) -> None:
+    if not (command.args or "").strip():
+        await message.answer("🤖 Yapay zekâ sohbeti hazır olduğunda burada açılacak. Şimdilik kullanım: /yapayzeka Merhaba")
+        return
+    await message.answer("🤖 Yapay zekâ sağlayıcısını en son bağlayacağız. Bu özellik API anahtarı eklenince etkinleşecek.")
+
+
+@router.message(Command("help"))
+async def help_command(message: Message) -> None:
+    lines = [
+        "🐧 <b>Puffin Game Box — Komut Rehberi</b>",
+        "/start — Ana menü",
+        "/games — Oyun menüsü",
+        "/rehber — Bu rehber",
+        "/siir — Şiir",
+        "/soz — Güzel söz",
+        "/motivasyon — Motivasyon mesajı",
+        "/yapayzeka — Yapay zekâ (API daha sonra bağlanacak)",
+        "/cagir — Oyuna davet (bir mesaja yanıt vererek kullan)",
+        "/d — Doğruluk sorusu",
+        "/c — Cesaret görevi",
+        "/sizce Soru? — Grup oylaması",
+        "/skorlar — Genel skor tablosu",
+        "/iptal — Bu gruptaki açık oyunu iptal et",
+        "/resetskor — Kurucu: bu gruptaki açık oyunları kapat",
+        "",
+        "<b>Oyun komutları</b>",
+    ]
+    for game in GAMES:
+        for command in game.cmds:
+            lines.append(f"/{command} — {game.code.replace('_', ' ').title()}")
+    lines += ["/lang — Dil seçimi", "/about — Bot hakkında"]
+    await message.answer("\n".join(lines), parse_mode="HTML")
+
+
+def bot_command_menu() -> list[BotCommand]:
+    commands = [
+        ("start", "Ana menüyü aç"),
+        ("games", "Oyunları listele"),
+        ("rehber", "Komut rehberi"),
+        ("help", "Yardım"),
+        ("siir", "Şiir oluştur"),
+        ("soz", "Güzel söz"),
+        ("motivasyon", "Motivasyon mesajı"),
+        ("yapayzeka", "Yapay zekâ sohbeti"),
+        ("cagir", "Oyuna davet et"),
+        ("d", "Doğruluk sorusu"),
+        ("c", "Cesaret görevi"),
+        ("sizce", "Grup oylaması başlat"),
+        ("skorlar", "Genel skor tablosu"),
+        ("iptal", "Açık grup oyununu iptal et"),
+        ("resetskor", "Grup kurucusu: açık oyunları kapat"),
+        ("lang", "Dil seçimi"),
+        ("about", "Bot hakkında"),
+    ]
+    seen = {name for name, _ in commands}
+    for game in GAMES:
+        for command in game.cmds:
+            if command not in seen and len(commands) < 100:
+                commands.append((command, f"{game.code.replace('_', ' ').title()} oyununu aç"))
+                seen.add(command)
+    return [BotCommand(command=name, description=description[:256]) for name, description in commands]
