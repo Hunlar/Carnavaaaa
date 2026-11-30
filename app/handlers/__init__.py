@@ -1,5 +1,6 @@
 from aiogram import Dispatcher
 from app.handlers.brand import router as brand_router
+from app.handlers.community import router as community_router
 
 from app.handlers.battleship import router as battleship_router
 from app.handlers.blackjack import router as blackjack_router
@@ -26,6 +27,7 @@ from app.handlers.wordle import router as wordle_router
 def register_routers(dispatcher: Dispatcher) -> None:
     dispatcher.message.middleware(NullGuardMiddleware())
     dispatcher.callback_query.middleware(NullGuardMiddleware())
+    dispatcher.include_router(community_router)
     dispatcher.include_router(brand_router)
     dispatcher.include_router(common_router)
     dispatcher.include_router(profile_router)
