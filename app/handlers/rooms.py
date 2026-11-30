@@ -10,6 +10,8 @@ from app.games.codenames.game import new_game as new_codenames_game
 from app.handlers.codenames import launch_codenames
 from app.games.taboo.game import new_game as new_taboo_game
 from app.handlers.taboo import launch_taboo
+from app.games.quiz.game import new_game as new_quiz_game
+from app.handlers.quiz import launch_quiz
 from app.games.common.room_rules import PLAYABLE_ROOM_GAMES, ROOM_RULES
 from app.services.users import upsert_user
 
@@ -32,7 +34,7 @@ async def room_command(message: Message) -> None:
     if visibility == "private" and message.chat.type != "private":
         await message.answer("Özel oda oluşturmak için botla özel sohbetten /room komutunu kullan.")
         return
-    if game_code in {"taboo", "codenames"} and message.chat.type not in {"group", "supergroup"}:
+    if game_code in {"taboo", "codenames", "quiz"} and message.chat.type not in {"group", "supergroup"}:
         await message.answer("Tabu ve Codenames ortak oyun tahtası gerektirir; bu oyunları Telegram grubunda başlat. Özel sohbette UNO oynayabilirsin.")
         return
     user = await upsert_user(message.from_user)
@@ -77,7 +79,7 @@ async def room_start_callback(callback: CallbackQuery) -> None:
     if pending_room is None:
         await callback.answer("Oda bulunamadı.", show_alert=True)
         return
-    if pending_room.game_code not in {"uno", "codenames", "taboo"}:
+    if pending_room.game_code not in {"uno", "codenames", "taboo", "quiz"}:
         await callback.answer("Bu oyunun Telegram oyun arayüzü henüz tamamlanmadı.", show_alert=True)
         return
     room, status = await start_room(room_id, user.id)
@@ -91,6 +93,9 @@ async def room_start_callback(callback: CallbackQuery) -> None:
         elif room.game_code == "taboo":
             state = new_taboo_game([player.user_id for player in room.players])
             await launch_taboo(callback.bot, room, state, callback.message.message_id)
+        elif room.game_code == "quiz":
+            state = new_quiz_game([player.user_id for player in room.players], room.owner_user_id)
+            await launch_quiz(callback.bot, room, state, callback.message.message_id)
     messages = {
         "not_found": "Oda bulunamadı.", "not_owner": "Yalnızca oda sahibi başlatabilir.",
         "not_open": "Oda başlatılamıyor.", "not_enough_players": "Bu oyun için yeterli oyuncu yok.",
@@ -144,6 +149,7 @@ async def party_menu(message: Message) -> None:
         choices.extend([
             [InlineKeyboardButton(text="🤐 Tabu", callback_data="party:create:taboo")],
             [InlineKeyboardButton(text="🕵️ Codenames", callback_data="party:create:codenames")],
+            [InlineKeyboardButton(text="🧠 Quiz", callback_data="party:create:quiz")],
         ])
     keyboard = InlineKeyboardMarkup(inline_keyboard=choices)
     await message.answer("🐧 *Puffin Parti Oyunları*\nOynamak istediğin oyunu seç:", reply_markup=keyboard)
