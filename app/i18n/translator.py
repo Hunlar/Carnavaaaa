@@ -33,7 +33,14 @@ def normalize_language_code(language_code: str | None) -> str:
 def get_language_pack(language_code: str | None) -> LanguagePack:
     translations = load_translations()
     normalized = normalize_language_code(language_code)
-    return translations.get(normalized, translations[DEFAULT_LANGUAGE])
+    default_pack = translations[DEFAULT_LANGUAGE]
+    if normalized == DEFAULT_LANGUAGE:
+        return default_pack
+    # Keep every language pack complete: use English for keys not yet translated.
+    # This prevents KeyError crashes when a feature adds new translation keys.
+    merged = dict(default_pack)
+    merged.update(translations.get(normalized, {}))
+    return merged
 
 
 def get_user_language_pack(user: TgUser | None) -> LanguagePack:
