@@ -108,7 +108,7 @@ async def start_room(room_id: int, requester_user_id: int) -> tuple[GameRoom | N
         db.add(GameEvent(room_id=room.id, actor_user_id=requester_user_id, event_type="room_started", payload={"players": len(room.players)}))
         room.started_at = datetime.now(timezone.utc)
         await db.commit()
-        await db.refresh(room)
+        # Keep the selectin-loaded player collection available after the session closes.
         return room, "started"
 
 
