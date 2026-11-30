@@ -35,6 +35,7 @@ async def help_command(message: Message) -> None:
         "/room oyun_kodu [private|group] — Oda oluştur\n"
         "/joinroom ODA_KODU — Odaya katıl\n"
         "/leaveroom ODA_KODU — Odadan ayrıl\n"
+        "/kickroom ODA_KODU — Yanıtlanan oyuncuyu odadan çıkar\n"
         "/missions — Günlük ve haftalık görevler\n"
         "/achievements — Başarımların\n"
         "/myid — Telegram kullanıcı ID'ni göster\n"
