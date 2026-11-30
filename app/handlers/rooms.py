@@ -3,7 +3,9 @@ from aiogram import F, Router
 from aiogram.filters import Command
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 
-from app.services.rooms import create_room, get_room, join_room, leave_room, start_room
+from app.services.rooms import create_room, get_room, get_room_by_id, join_room, leave_room, start_room
+from app.games.uno.game import new_game as new_uno_game
+from app.handlers.uno import launch_uno_room
 from app.games.common.room_rules import ROOM_RULES
 from app.services.users import upsert_user
 
@@ -64,7 +66,17 @@ async def room_start_callback(callback: CallbackQuery) -> None:
         return
     user = await upsert_user(callback.from_user)
     room_id = int(callback.data.rsplit(":", 1)[-1])
+    pending_room = await get_room_by_id(room_id)
+    if pending_room is None:
+        await callback.answer("Oda bulunamadı.", show_alert=True)
+        return
+    if pending_room.game_code != "uno":
+        await callback.answer("Bu oyunun Telegram oyun arayüzü henüz tamamlanmadı. Şimdilik UNO oynanabilir.", show_alert=True)
+        return
     room, status = await start_room(room_id, user.id)
+    if status == "started" and room is not None and callback.message is not None:
+        state = new_uno_game([player.user_id for player in room.players])
+        await launch_uno_room(callback.bot, room, state, callback.message.message_id)
     messages = {
         "not_found": "Oda bulunamadı.", "not_owner": "Yalnızca oda sahibi başlatabilir.",
         "not_open": "Oda başlatılamıyor.", "not_enough_players": "Bu oyun için yeterli oyuncu yok.",
