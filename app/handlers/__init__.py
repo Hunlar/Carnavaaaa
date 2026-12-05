@@ -24,7 +24,6 @@ from app.handlers.tictactoe import router as tictactoe_router
 from app.handlers.tabu import router as tabu_router
 from app.handlers.sheepwolves import router as sheepwolves_router
 from app.handlers.wordle import router as wordle_router
-from app.handlers.wordhunt import router as wordhunt_router
 
 
 def register_routers(dispatcher: Dispatcher) -> None:
@@ -34,6 +33,7 @@ def register_routers(dispatcher: Dispatcher) -> None:
     dispatcher.include_router(community_router)
     dispatcher.include_router(brand_router)
     dispatcher.include_router(common_router)
+    dispatcher.include_router(tabu_router)
     dispatcher.include_router(profile_router)
     dispatcher.include_router(donate_router)
     dispatcher.include_router(feedback_router)
@@ -52,5 +52,3 @@ def register_routers(dispatcher: Dispatcher) -> None:
     dispatcher.include_router(memory_router)
     dispatcher.include_router(sheepwolves_router)
     dispatcher.include_router(wordle_router)
-    dispatcher.include_router(tabu_router)
-    dispatcher.include_router(wordhunt_router)
