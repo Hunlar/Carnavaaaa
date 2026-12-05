@@ -32,7 +32,7 @@ def _is_menu_message(message: Message) -> bool:
     for row in markup.inline_keyboard:
         for button in row:
             data = button.callback_data or ""
-            if data.startswith(("menu:", "game:")):
+            if data.startswith(("menu:", "game:", "wordhunt:")):
                 return True
     return False
 
@@ -55,6 +55,8 @@ class GroupBotMessageCleanup:
                 and message.from_user.is_bot
                 # Polls and quiz polls are durable group content, not disposable UI.
                 and message.poll is None
+                # Keep Word Hunt round prompts and final scoreboards visible.
+                and "APEX | KELİME AVI" not in (message.text or message.caption or "")
                 and (message.reply_markup is None or _is_menu_message(message))
             ):
                 asyncio.create_task(_delete_later(bot, message.chat.id, message.message_id))
