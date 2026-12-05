@@ -162,6 +162,8 @@ async def tabu_group_answer(message: Message) -> None:
     from app.services.sessions import get_active_chat_session
     session = await get_active_chat_session(message.chat.id, "tabu")
     if session is None:
+        from app.handlers.wordhunt import wordhunt_group_message
+        await wordhunt_group_message(message)
         return
     state = dict(session.state or {})
     if state.get("status") != "active" or not state.get("explainer_user_id") or message.from_user.id == state.get("explainer_user_id"):
