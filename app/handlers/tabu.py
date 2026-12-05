@@ -200,7 +200,7 @@ async def tabu_group_answer(message: Message) -> None:
                   else "win" if state["scores"][0] > state["scores"][1] else "loss")
         await record_game_result(session.created_by_user_id, "tabu", result)
     lang = get_language_pack(user.language_code)
-    result_text = f"✅ {winner_name} doğru kelimeyi buldu: *{card[0]}*\\n\\n" + _render_group(lang, state)
+    result_text = f"✅ {winner_name} doğru kelimeyi buldu: *{card[0]}*\n\n" + _render_group(lang, state)
     try:
         await message.bot.edit_message_text(
             chat_id=session.telegram_chat_id,
