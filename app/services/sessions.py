@@ -340,6 +340,22 @@ async def get_active_solo_session(user_id: int, game_code: str) -> GameSession |
         return result.scalar_one_or_none()
 
 
+async def get_active_chat_session(telegram_chat_id: int, game_code: str) -> GameSession | None:
+    """Find the active group session for a chat, independent of its creator."""
+    async with SessionLocal() as session:
+        result = await session.execute(
+            select(GameSession)
+            .where(
+                GameSession.telegram_chat_id == telegram_chat_id,
+                GameSession.game_code == game_code,
+                GameSession.mode == SessionMode.solo,
+                GameSession.status == SessionStatus.active,
+            )
+            .order_by(GameSession.started_at.desc())
+        )
+        return result.scalars().first()
+
+
 async def get_session_by_id(session_id: int) -> GameSession | None:
     async with SessionLocal() as session:
         result = await session.execute(
