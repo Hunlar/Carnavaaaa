@@ -40,6 +40,8 @@ def main_menu_keyboard(lang: dict[str, str], chat_type=None, page: int = 1) -> I
     if chat_type in ("group", "supergroup"):
         group_games = [g for g in GAMES if g.group_row is not None]
         _add_game_rows(group_games, lambda g: g.group_row)
+        builder.button(text="🎯 Kelime Avı", callback_data="wordhunt:menu")
+        layout.append(1)
         builder.button(text=lang["menu-top"], callback_data="menu:top", style=ButtonStyle.PRIMARY, icon_custom_emoji_id=str(UI["leaderboard"]))
         builder.button(text=lang["menu-donate"], callback_data="menu:donate", style=ButtonStyle.SUCCESS, icon_custom_emoji_id=str(UI["donate"]))
         layout.append(2)
