@@ -20,7 +20,7 @@ from app.services.users import upsert_user
 router = Router()
 _WORDS_PATH = Path(__file__).resolve().parents[1] / "i18n" / "words.json"
 _RAW_WORDS = json.loads(_WORDS_PATH.read_text(encoding="utf-8"))
-_TR_WORDS = {w.casefold() for w in _RAW_WORDS.get("tr", []) if len(w) >= 3}
+_TR_WORDS = {w.casefold() for w in _RAW_WORDS.get("tr", []) if len(w) >= 3}\n_TR_WORDS.update("abi ada ağı akıl al anı ara arı art aşk ata avı ayı bal baş bel ben bez bin bir bit bol boş boy buz can cep çay çek çil çok dal dar dem den dil din diş diz don dört duy düz düş eğe el elb en em er ev evi geç gel gen göz gün hak hal ham han har has hat hay hem hep her hiç hoş iç içe iki ilk in ip iri ise iş it kaç kal kan kap kar kas kat kay kaz kek kel kem kes ket kez kır kız kol kon kor koş koy kök kül kur kuş kut laf lak mal mat mey mil mor muz nal nar naz nem net oda odun ok ol on or ot ova oy öz pak pas pay pek pil pir pis pot pul pus raf rah ram rap ray ret rol rom ruh saç sağ sak sal san sar sat sav say sel sen ses set sev sığ sır sis sol son soy söz suç süt şal şan şat şiş tak tam tan taş tat tek tel ten ter tez tık tıp tok ton top toz tur tut tuz uç üç ufak uğur un ur us ut uz var ver yol yor yük yüz".split())
 _TASKS: dict[int, asyncio.Task] = {}
 _LOCKS: dict[int, asyncio.Lock] = {}
 
