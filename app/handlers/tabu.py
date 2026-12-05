@@ -1,4 +1,5 @@
 from aiogram import F, Router
+from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.enums import ChatType
 from aiogram.types import CallbackQuery, Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
@@ -166,30 +167,30 @@ async def tabu_action(callback: CallbackQuery) -> None:
 async def tabu_group_answer(message: Message) -> None:
     """Accept Tabu guesses directly in the group chat."""
     if message.chat.type not in (ChatType.GROUP, ChatType.SUPERGROUP) or message.from_user is None:
-        return
+        raise SkipHandler
     guess = (message.text or "").strip()
     if not guess or guess.startswith("/") or len(guess) > 80:
-        return
+        raise SkipHandler
     from app.services.sessions import get_active_chat_session
     session = await get_active_chat_session(message.chat.id, "tabu")
     if session is None:
-        return
+        raise SkipHandler
     state = dict(session.state or {})
     if state.get("status") != "active" or not state.get("explainer_user_id"):
-        return
+        raise SkipHandler
     user = await upsert_user(message.from_user)
     if user.id == state.get("explainer_user_id"):
-        return
+        raise SkipHandler
     card = game.current_card(state)
     if card is None:
-        return
+        raise SkipHandler
     target = card[0].strip().casefold()
     answer = guess.strip(" .,!?:;").casefold()
     if answer != target:
-        return
+        raise SkipHandler
     winner_name = message.from_user.full_name
     if not game.advance(state, True):
-        return
+        raise SkipHandler
     state.pop("explainer_user_id", None)
     group_message_id = state.get("group_message_id")
     await update_session_state(session.id, state, None)
