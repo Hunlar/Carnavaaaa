@@ -26,7 +26,7 @@ _LOCKS: dict[int, asyncio.Lock] = {}
 
 
 def _norm(value: str) -> str:
-    return unicodedata.normalize("NFC", value.strip().casefold())
+    return unicodedata.normalize("NFC", value.strip().translate(str.maketrans({"İ": "i", "I": "ı"})).casefold())
 
 
 def _can_form(word: str, target: str) -> bool:
@@ -122,7 +122,7 @@ async def wordhunt_menu(callback: CallbackQuery) -> None:
         await callback.answer("Kelime Avı grup sohbetlerinde oynanır.", show_alert=True)
         return
     await callback.message.answer(
-        "🎮 *APEX | KELİME AVI*\n\nBaşlangıç tur sayısını seçin:",
+        "🎮 *APEX | KELİME AVI*\n\n❓ Nasıl oynanır?\nBot bir ana kelime verir. Bu kelimenin harfleriyle en az 3 harfli yeni Türkçe kelimeler yazın. Bir harfi, ana kelimede bulunduğu sayıdan fazla kullanamazsınız.\n\n⛔ Ana kelimenin kendisi ve daha önce bulunan kelimeler puan kazandırmaz.\n⏱️ Her tur 60 saniyedir. Her doğru kelime +1 puan kazandırır; puanlar yalnızca sonuçta gösterilir.\n🏁 Arka arkaya iki tur oyuncu mesajı gelmezse oyun sona erer.\n\nBaşlangıç tur sayısını seçin:",
         reply_markup=_round_keyboard(5),
     )
     await callback.answer()
@@ -194,6 +194,6 @@ async def wordhunt_group_message(message: Message) -> None:
             entry["name"] = message.from_user.full_name
             entry["points"] = entry.get("points", 0) + 1
             await update_session_state(session.id, state, None)
-            await message.reply(f"✅ {message.from_user.full_name} +1")
+            # Puanlar yalnızca oyun sonunda açıklanır.
         else:
             await update_session_state(session.id, state, None)
