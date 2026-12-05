@@ -52,7 +52,8 @@ def _render_card_alert(state: dict) -> str:
     if card is None:
         return "Oyun tamamlandı."
     word, forbidden = card
-    return f"🎯 Kelime: {word}\n\n🚫 Yasaklı kelimeler:\n" + "\n".join(f"• {item}" for item in forbidden)
+    text = f"🎯 Kelime: {word}\n\n🚫 Yasaklı kelimeler:\n" + "\n".join(f"• {item}" for item in forbidden)
+    return text[:195]
 
 
 async def open_tabu_menu(message: Message, user, lang: dict) -> None:
