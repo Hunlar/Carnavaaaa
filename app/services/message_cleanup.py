@@ -53,6 +53,8 @@ class GroupBotMessageCleanup:
                 message.chat.type in {"group", "supergroup"}
                 and message.from_user is not None
                 and message.from_user.is_bot
+                # Polls and quiz polls are durable group content, not disposable UI.
+                and message.poll is None
                 and (message.reply_markup is None or _is_menu_message(message))
             ):
                 asyncio.create_task(_delete_later(bot, message.chat.id, message.message_id))
