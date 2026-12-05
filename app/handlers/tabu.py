@@ -200,16 +200,21 @@ async def tabu_group_answer(message: Message) -> None:
                   else "win" if state["scores"][0] > state["scores"][1] else "loss")
         await record_game_result(session.created_by_user_id, "tabu", result)
     lang = get_language_pack(user.language_code)
-    result_text = f"✅ {winner_name} doğru kelimeyi buldu: *{card[0]}*\n\n" + _render_group(lang, state)
+    # Announce the first correct answer as a new message in the group chat.
+    # Tabu never sends a private message; all players see the result here.
+    await message.answer(
+        f"🎉 {winner_name} doğru kelimeyi buldu: {card[0]}",
+    )
     try:
         await message.bot.edit_message_text(
             chat_id=session.telegram_chat_id,
             message_id=group_message_id,
-            text=result_text,
+            text=_render_group(lang, state),
             reply_markup=_group_keyboard(lang, session.id, state),
         )
     except Exception:
-        await message.answer(result_text)
+        # The public announcement above is already delivered; keep the game moving.
+        pass
 
 
 @router.callback_query(F.data == "tabu:noop")
