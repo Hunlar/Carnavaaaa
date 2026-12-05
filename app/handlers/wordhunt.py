@@ -158,7 +158,6 @@ async def wordhunt_start(callback: CallbackQuery) -> None:
     await callback.answer("Kelime Avı başladı!")
 
 
-@router.message(F.text)
 async def wordhunt_group_message(message: Message) -> None:
     if message.chat.type not in ("group", "supergroup") or message.from_user is None:
         return
