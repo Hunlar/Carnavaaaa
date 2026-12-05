@@ -21,6 +21,8 @@ def _group_keyboard(lang: dict, session_id: int, state: dict):
     b = InlineKeyboardBuilder()
     if state.get("status") == "active" and not state.get("explainer_user_id"):
         b.button(text=lang["tabu-explain"], callback_data=f"tabu:explain:{session_id}")
+    elif state.get("status") == "active":
+        b.button(text=lang["tabu-pass"], callback_data=f"tabu:pass:{session_id}")
     else:
         b.button(text=lang["tabu-waiting"], callback_data="tabu:noop")
     b.adjust(1)
@@ -56,10 +58,8 @@ def _render_private_card(lang: dict, state: dict) -> str:
         return lang["tabu-finished"]
     word, forbidden = card
     forbidden_text = "\n".join(f"• {item}" for item in forbidden)
-    return (f"{lang['icon-tabu']} *{lang['game-tabu']}*\n"
-            f"🎯 *{word}*\n\n"
-            f"{lang['tabu-forbidden']}:\n{forbidden_text}\n\n"
-            f"{lang['tabu-private-instruction']}")
+    text = f"🎯 Kelime: {word}\n\n{lang['tabu-forbidden']}:\n{forbidden_text}"
+    return text[:195]
 
 
 async def open_tabu_menu(message: Message, user, lang: dict) -> None:
@@ -112,21 +112,12 @@ async def tabu_explain(callback: CallbackQuery) -> None:
     state["explainer_user_id"] = user.id
     state["group_message_id"] = callback.message.message_id
     await update_session_state(session_id, state, None)
-    try:
-        # Database User.id is an internal primary key, not a Telegram chat ID.
-        # Send the private card to the actual Telegram account ID.
-        await callback.bot.send_message(
-            callback.from_user.id,
-            _render_private_card(lang, state),
-            reply_markup=_card_keyboard(lang, session_id),
-        )
-    except Exception:
-        state.pop("explainer_user_id", None)
-        await update_session_state(session_id, state, None)
-        await callback.answer(lang["tabu-start-private"], show_alert=True)
-        return
-    await callback.message.edit_text(_render_group(lang, state), reply_markup=_group_keyboard(lang, session_id, state))
-    await callback.answer(lang["tabu-card-sent"])
+    await callback.message.edit_text(
+        _render_group(lang, state),
+        reply_markup=_group_keyboard(lang, session_id, state),
+    )
+    # Telegram displays this alert only to the player who tapped the button.
+    await callback.answer(_render_private_card(lang, state), show_alert=True)
 
 
 @router.callback_query(F.data.startswith("tabu:correct:") | F.data.startswith("tabu:pass:"))
@@ -168,8 +159,56 @@ async def tabu_action(callback: CallbackQuery) -> None:
         )
     except Exception:
         pass
-    await callback.message.edit_text(lang["tabu-round-saved"])
     await callback.answer(lang["tabu-saved"])
+
+
+@router.message(F.text)
+async def tabu_group_answer(message: Message) -> None:
+    """Accept Tabu guesses directly in the group chat."""
+    if message.chat.type not in (ChatType.GROUP, ChatType.SUPERGROUP) or message.from_user is None:
+        return
+    guess = (message.text or "").strip()
+    if not guess or guess.startswith("/") or len(guess) > 80:
+        return
+    from app.services.sessions import get_active_chat_session
+    session = await get_active_chat_session(message.chat.id, "tabu")
+    if session is None:
+        return
+    state = dict(session.state or {})
+    if state.get("status") != "active" or not state.get("explainer_user_id"):
+        return
+    user = await upsert_user(message.from_user)
+    if user.id == state.get("explainer_user_id"):
+        return
+    card = game.current_card(state)
+    if card is None:
+        return
+    target = card[0].strip().casefold()
+    answer = guess.strip(" .,!?:;").casefold()
+    if answer != target:
+        return
+    winner_name = message.from_user.full_name
+    if not game.advance(state, True):
+        return
+    state.pop("explainer_user_id", None)
+    group_message_id = state.get("group_message_id")
+    await update_session_state(session.id, state, None)
+    if state["status"] == "finished":
+        await finish_session(session.id, state, None)
+        result = ("draw" if state["scores"][0] == state["scores"][1]
+                  else "win" if state["scores"][0] > state["scores"][1] else "loss")
+        await record_game_result(session.created_by_user_id, "tabu", result)
+    lang = get_language_pack(user.language_code)
+    result_text = f"✅ {winner_name} doğru kelimeyi buldu: *{card[0]}*\\n\\n" + _render_group(lang, state)
+    try:
+        await message.bot.edit_message_text(
+            chat_id=session.telegram_chat_id,
+            message_id=group_message_id,
+            text=result_text,
+            reply_markup=_group_keyboard(lang, session.id, state),
+        )
+    except Exception:
+        await message.answer(result_text)
 
 
 @router.callback_query(F.data == "tabu:noop")
